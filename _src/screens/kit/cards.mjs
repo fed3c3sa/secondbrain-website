@@ -55,7 +55,12 @@ for (const id of ids) {
 await browser.close();
 const file = resolve(here, "..", "cards.json");
 let all = {};
-try { all = JSON.parse(readFileSync(file, "utf8")); } catch {}
+try {
+  all = JSON.parse(readFileSync(file, "utf8"));
+} catch (e) {
+  // A missing file starts empty; an unreadable one stops here instead of losing the other cards.
+  if (e.code !== "ENOENT") throw new Error("screens/cards.json: " + e.message);
+}
 Object.assign(all, json);
 
 // The pages carry the same numbers: one source of truth, so they are rewritten from it.
