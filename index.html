@@ -1648,7 +1648,10 @@
       overflow-x: auto;
       overflow-y: hidden;
       scroll-snap-type: x mandatory;
-      padding: 10px 6px 30px;
+      /* The strip runs to the screen edges, so phones slide off the edges instead of being cut
+         mid-air; the padding keeps the first card where the column starts. */
+      margin: 0 calc(50% - 50vw);
+      padding: 10px calc(50vw - 50% + 6px) 30px;
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
@@ -1686,9 +1689,12 @@
 
     /* 3D · assets/3d/stage.js draws a device over every [data-3d] slot (built from _src/3d/stage.js).
        A flat picture fades out only once its device is on screen (data-3d-live). */
-    img[data-3d], [data-3d-host] > img { transition: opacity .45s var(--ease); }
-    img[data-3d-live], [data-3d-live] > img { opacity: 0; }
-    .shot { position: relative; }
+    /* Going 3D is immediate; coming back waits .8 s, so a language switch (one phone released,
+       the next one not drawn yet) never brings the flat picture, its frame or its caption back. */
+    img[data-3d], [data-3d-host] > img { transition: opacity .45s var(--ease) .8s; }
+    img[data-3d-live], [data-3d-live] > img { opacity: 0; transition-delay: 0s; }
+    /* The gallery card is the flat picture's frame: once a phone is drawn it goes, and the phone stands on the page. */
+    .shot { position: relative; transition: transform .5s var(--ease-out), border-color .45s var(--ease) .8s, background-color .45s var(--ease) .8s, box-shadow .45s var(--ease) .8s; }
     .shot-3d { position: absolute; left: 12%; top: 20.3%; width: 76%; height: 73.5%; pointer-events: none; }
     .shot-cap {
       position: absolute;
@@ -1701,12 +1707,12 @@
       letter-spacing: -0.024em;
       color: var(--text);
       opacity: 0;
-      transition: opacity .45s var(--ease);
+      transition: opacity .45s var(--ease) .8s;
       pointer-events: none;
     }
-    .shot[data-3d-live] .shot-cap { opacity: 1; }
-    .install-shot, .split-media { transition: border-color .45s var(--ease), background-color .45s var(--ease), box-shadow .45s var(--ease); }
-    .install-shot[data-3d-live], .split-media[data-3d-live] { border-color: transparent; background-color: transparent; box-shadow: none; }
+    .shot[data-3d-live] .shot-cap { opacity: 1; transition-delay: 0s; }
+    .install-shot, .split-media { transition: border-color .45s var(--ease) .8s, background-color .45s var(--ease) .8s, box-shadow .45s var(--ease) .8s; }
+    .shot[data-3d-live], .install-shot[data-3d-live], .split-media[data-3d-live] { border-color: transparent; background-color: transparent; box-shadow: none; transition-delay: 0s; }
     @media print {
       .stage3d { display: none !important; }
       img[data-3d-live], [data-3d-live] > img { opacity: 1 !important; }
