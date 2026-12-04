@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=393">
+<title>SecondBrain - Today</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* The drawer's morning briefing (MorningBriefingSection in SidebarBody), opened full
+     height: panel #f2f2f4, 337 px wide content, Settings pinned at the bottom.
+     Layout follows assets/shot-today.png. */
+  .screen { background: #f1f2f4; }
+  .hd { position: absolute; left: 18px; top: 83px; width: 301px; height: 34px; }
+  .hd .sun { position: absolute; left: 0; top: 6px; color: #0a0a0a; }
+  .hd .ttl { position: absolute; left: 33px; top: 1px; font-size: 24px; font-weight: 800; letter-spacing: -0.4px; line-height: 32px; color: #0a0a0a; }
+  .hd .regen { position: absolute; right: 0; top: 0; width: 34px; height: 34px; border-radius: 17px; background: rgba(0, 0, 0, 0.04);
+               display: flex; align-items: center; justify-content: center; color: #0a0a0a; }
+  .tip { position: absolute; left: 18px; top: 129px; width: 290px; font-size: 12.5px; line-height: 18px; color: #646464; }
+  .task { position: absolute; left: 14px; width: 309px; padding: 12px 4px; display: flex; gap: 12px; border-bottom: 0.5px solid rgba(0, 0, 0, 0.06); }
+  .task .box { position: relative; flex: none; width: 20px; height: 20px; margin-top: 1px; color: #0a0a0a; }
+  .task .box svg { position: absolute; left: 0; top: 0; }
+  .task .box .done { color: #646464; opacity: 0; }
+  .task .txt { flex: none; width: 262px; }
+  .task .lbl { position: relative; font-size: 15.5px; line-height: 21px; color: #0a0a0a; }
+  .task .lbl .struck { position: absolute; left: 0; top: 0; right: 0; text-decoration: line-through; text-decoration-thickness: 1px; clip-path: inset(0 100% 0 0); }
+  .task .tm { margin-top: 3px; font-size: 12px; line-height: 14.75px; color: #646464; font-variant-numeric: tabular-nums; }
+  .foot { position: absolute; left: 0; width: 337px; top: 783.5px; height: 68.5px; border-top: 0.5px solid rgba(0, 0, 0, 0.08); }
+  .foot .row { position: absolute; left: 20px; top: 14px; display: flex; align-items: center; gap: 12px; }  /* clear of the display corner by 16 px */
+  .foot svg { color: #646464; }
+  .foot span { font-size: 15px; font-weight: 600; line-height: 20px; color: #0a0a0a; }
+</style>
+</head>
+<body>
+<div class="screen" id="screen"></div>
+<script src="../kit/kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = KIT, t = K.t;
+  var screen = document.getElementById('screen');
+  var TASKS = K.pick({
+    en: [['Do your daily meditation', '09:30'], ['Reply to the SecondBrain emails', '10:00'], ['Write your book about AI', '11:00'],
+         ['Ask for the money for the barbecue', '12:00'], ['Water the plants', '20:30'], ['Water the plants for the second round', '21:00']],
+    it: [['Fai la tua meditazione quotidiana', '09:30'], ['Rispondi alle email di SecondBrain', '10:00'], ['Scrivi il tuo libro sull\u2019AI', '11:00'],
+         ['Chiedi i soldi per il barbecue', '12:00'], ['Innaffia le piante', '20:30'], ['Innaffia le piante per il secondo giro', '21:00']],
+  });
+  var TIP = K.pick({
+    en: 'Take things one step at a time today and remember to pause for a breath between tasks.',
+    it: 'Affronta la giornata un passo alla volta e ricordati di fare una pausa per respirare tra un\u2019attivit\u00e0 e l\u2019altra.',
+  });
+  var html = K.statusBar() +
+    '<div class="hd">' + K.icon('sunrise', { size: 22, stroke: 2.25, cls: 'sun' }) + '<div class="ttl">' + K.esc(t('briefing:headerToday')) + '</div>' +
+      '<div class="regen">' + K.icon('refresh-cw', { size: 15, stroke: 2 }) + '</div></div>' +
+    '<div class="tip">' + K.esc(TIP) + '</div>';
+  TASKS.forEach(function (task, i) {
+    html += '<div class="task" id="t' + i + '">' +
+      '<div class="box">' + K.icon('square', { size: 20, stroke: 2, cls: 'todo' }) + K.icon('square-check-big', { size: 20, stroke: 2, cls: 'done' }) + '</div>' +
+      '<div class="txt"><div class="lbl">' + K.esc(task[0]) + '<div class="struck" aria-hidden="true">' + K.esc(task[0]) + '</div></div>' +
+      '<div class="tm">' + task[1] + '</div></div></div>';
+  });
+  html += '<div class="foot"><div class="row">' + K.icon('settings', { size: 20, stroke: 2 }) + '<span>' + K.esc(t('common:settings')) + '</span></div></div>';
+  screen.innerHTML = html;
+
+  // Rows stack from the tip down (tip margin 14, each row's height from the layout).
+  var tip = document.querySelector('.tip').getBoundingClientRect();
+  var y = 129 + tip.height + 14;
+  TASKS.forEach(function (task, i) {
+    var el = document.getElementById('t' + i);
+    el.style.top = y + 'px';
+    y += el.getBoundingClientRect().height;
+  });
+
+  // Two morning tasks get ticked.
+  var CHECKS = [{ i: 0, at: 1.2 }, { i: 1, at: 2.0 }];
+  CHECKS.forEach(function (c) {
+    var row = document.getElementById('t' + c.i);
+    var box = row.querySelector('.box').getBoundingClientRect();
+    K.touch(box.left + 10, box.top + 10, c.at - 0.05);
+    var spr = K.springEasing({ response: 0.32, damping: 0.8 });
+    row.querySelector('.todo').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: (c.at + 0.02) * 1000, fill: 'both', easing: 'ease-out' });
+    row.querySelector('.done').animate([{ opacity: 0, transform: 'scale(0.82)' }, { opacity: 1, transform: 'scale(1)' }],
+      { duration: spr.duration, delay: (c.at + 0.02) * 1000, fill: 'both', easing: spr.easing });
+    row.querySelector('.struck').animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }],
+      { duration: 380, delay: (c.at + 0.1) * 1000, fill: 'both', easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
+    row.querySelector('.txt').animate([{ opacity: 1 }, { opacity: 0.55 }], { duration: 420, delay: (c.at + 0.25) * 1000, fill: 'both', easing: 'ease-out' });
+  });
+
+  K.run({ duration: 5 });
+})();
+</script>
+</body>
+</html>

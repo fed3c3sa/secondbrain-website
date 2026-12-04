@@ -1,0 +1,141 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=393">
+<title>SecondBrain - Recording</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* RecordingOverlay over the assistant: frosted scrim, the timer with a live
+     waveform under it, the glass orb, "Tap to stop" and the red cancel circle.
+     Layout follows assets/shot-recording.png. */
+  .screen { background: #f6f7f7; }
+  /* The element the pop-out card enlarges (x 16-377, y 113-237). */
+  .rec-head { position: absolute; left: 16px; top: 113px; width: 361px; height: 124px; }
+  .rec-timer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 12.9px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .rec-dot { width: 9.75px; height: 9.75px; border-radius: 50%; background: #dc2626; margin-right: 9.75px; flex: none; }
+  .rec-time {
+    font-size: 23.9px;
+    line-height: 26px;
+    font-weight: 300;
+    letter-spacing: 2.15px;
+    font-variant-numeric: tabular-nums;
+    color: #0a0a0a;
+    white-space: nowrap;
+  }
+  .wave { position: absolute; left: 0; top: 64px; width: 361px; height: 50px; overflow: hidden; }
+  .wave i { position: absolute; top: 25px; left: 0; display: block; width: 5.2px; border-radius: 2.6px; }
+  .wave b { position: absolute; top: 23.75px; left: 0; display: block; width: 2.5px; height: 2.5px; border-radius: 50%; background: #cfcfcf; }
+  .hint { position: absolute; left: 0; right: 0; top: 551px; line-height: 12px; }
+  .cancel { left: 168.5px; top: 726.5px; width: 56px; height: 56px; }
+</style>
+</head>
+<body>
+<div class="screen" id="screen"></div>
+<script src="../kit/kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = KIT;
+  var screen = document.getElementById('screen');
+
+  // Waveform of the take: 42 bars (2 per recorded second), heights and tones as on the reference card.
+  var H = [30.99, 26.69, 43.9, 52.51, 48.64, 43.04, 37.88, 42.18, 37.88, 43.9, 37.88, 31.85, 27.55, 24.97, 46.49, 43.04, 37.02, 30.99, 25.83, 37.02, 45.63,
+           45.63, 39.6, 32.71, 27.55, 23.24, 26.69, 22.38, 47.78, 43.9, 40.46, 39.6, 34.87, 30.13, 24.1, 21.09, 17.22, 15.5, 15.5, 20.23, 16.36, 17.22]
+    .map(function (h) { return (h - 0.9) / 1.25; });
+  var NB = H.length, PITCH = 7.946, X0 = 17.9, XLAST = X0 + (NB - 1) * PITCH;
+  var HMIN = Math.min.apply(null, H), HMAX = Math.max.apply(null, H);
+  function tone(h) { var g = Math.round(42 + (HMAX - h) * 2.9); return 'rgb(' + g + ',' + g + ',' + g + ')'; }
+
+  var bars = '', dots = '';
+  for (var i = 0; i < NB; i++) bars += '<i style="background:' + tone(H[i]) + '"></i>';
+  for (var j = 0; j < NB + 3; j++) dots += '<b></b>';
+
+  screen.innerHTML =
+    K.statusBar() +
+    '<div class="rec-head" id="head">' +
+      '<div class="rec-timer"><div class="rec-dot" id="dot"></div><div class="rec-time" id="time">0:00 / 2:00</div></div>' +
+      '<div class="wave" id="wave">' + dots + bars + '</div>' +
+    '</div>' +
+    '<div class="orb-hint hint">' + K.esc(K.t('chat:tapToStop')) + '</div>' +
+    '<div class="glass-btn danger cancel">' + K.icon('sf-xmark', { size: 24, stroke: 2.1 }) + '</div>';
+
+  var SIZE = 244, CX = 196.5, CY = 444.5;
+  var orb = K.orb({ size: SIZE, glass: true });
+  orb.el.style.left = (CX - SIZE / 2) + 'px';
+  orb.el.style.top = (CY - SIZE / 2) + 'px';
+  screen.appendChild(orb.el);
+
+  var timeEl = document.getElementById('time'), dotEl = document.getElementById('dot');
+  var barEls = document.querySelectorAll('#wave i'), dotEls = document.querySelectorAll('#wave b');
+
+  var D = 6, DONE = 5.0, STILL = 5.2;
+  var AT = DONE; // the card lifts when the timer reaches 0:21
+  K.popCard(document.getElementById('head'), { scale: 1.25, at: AT, radius: 14.4, background: '#f7f7f7' });
+
+  function smooth(a, b, t) { var u = K.clamp((t - a) / (b - a)); return u * u * (3 - 2 * u); }
+  // Recorded seconds: counts from 0:00 at 0.3 s and glides into 0:21 at 5.0 s.
+  function rec(t) { return t <= 0.3 ? 0 : 21 * K.glide(t - 0.3, DONE - 0.3, 1.0) / (DONE - 0.3 - 0.5); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function ampAt(x) { // normalised loudness at fractional bar index x
+    if (x < 0) return 0;
+    var i0 = Math.min(NB - 1, Math.floor(x)), i1 = Math.min(NB - 1, i0 + 1), f = x - Math.floor(x);
+    return ((H[i0] + (H[i1] - H[i0]) * f) - HMIN) / (HMAX - HMIN);
+  }
+  // Orb clock frozen at 0 at the end: the outline of shot-recording.png (fitted, 0.26 px rms).
+  function clock(t) { return 1.5 * (K.glide(t, STILL, 1.4) - K.glide(D, STILL, 1.4)); }
+
+  function seek(t) {
+    var s = Math.min(21, rec(t));
+    var secs = Math.floor(s + 1e-6);
+    timeEl.textContent = Math.floor(secs / 60) + ':' + pad2(secs % 60) + ' / 2:00';
+
+    // Waveform: bars arrive at the right and the strip scrolls left.
+    var n = 2 * s;
+    for (var i = 0; i < NB; i++) {
+      var e = barEls[i];
+      if (n <= i) { e.style.opacity = '0'; continue; }
+      var grow = K.ease.outCubic(K.clamp(n - i));
+      var x = XLAST - (n - 1 - i) * PITCH;
+      var h = Math.max(2.5, H[i] * grow);
+      e.style.opacity = K.clamp(grow * 1.6).toFixed(3);
+      e.style.height = h.toFixed(2) + 'px';
+      e.style.transform = 'translate(' + (x - 2.6).toFixed(2) + 'px,' + (-h / 2).toFixed(2) + 'px)';
+    }
+    var first = XLAST - (n - 1) * PITCH;
+    for (var k = 0; k < dotEls.length; k++) {
+      var dx = first - (k + 1) * PITCH;
+      var op = K.clamp((dx - 12) / 6);
+      dotEls[k].style.opacity = op.toFixed(3);
+      dotEls[k].style.transform = 'translateX(' + (dx - 1.25).toFixed(2) + 'px)';
+    }
+
+    // Red dot pulse (650 ms each way), settling at the reference's level.
+    var settle = smooth(4.4, DONE, t);
+    var d = 0.73 + ((0.5 - 0.5 * Math.cos(2 * Math.PI * t / 1.3)) - 0.73) * (1 - settle);
+    dotEl.style.opacity = (0.45 + 0.55 * d).toFixed(3);
+    dotEl.style.transform = 'scale(' + (0.85 + 0.25 * d).toFixed(3) + ')';
+
+    // The orb wobbles with the voice, ending at full level.
+    var lv = 0;
+    for (var q = -2; q <= 2; q++) lv += ampAt(n - 1 + q * 0.4);
+    lv = 0.35 + 0.65 * (lv / 5);
+    var start = smooth(0, 0.6, t);
+    var level = K.lerp(lv * start + 0.3 * (1 - start), 1, smooth(4.3, STILL, t));
+    orb.set(clock(t), K.orbWobble(level));
+  }
+
+  K.run({ duration: D, seek: seek });
+})();
+</script>
+</body>
+</html>

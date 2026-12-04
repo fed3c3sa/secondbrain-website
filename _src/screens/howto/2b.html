@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=393, initial-scale=1">
+<title>How to 2b: every detail, in order</title>
+<!-- How to use it, step 2b: "Every detail, in order" (the note made from a shared PDF).
+     Rebuilt from the app: components/notes/NoteDetailView.tsx inside NoteDetailModal.tsx (sheet at top 64, grabber),
+     NoteOriginalFiles.tsx and the editor CSS in scripts/build-editor-html.mjs (body 17/26, h2 22/28, h3 18/24).
+     Page contract: ../README.md. 393 x 852, ?lang=en|it. -->
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{width:393px;height:852px;overflow:hidden;position:relative;background:#fff;color:#0a0a0a;
+  font-family:system-ui,-apple-system,"SF Pro Text",sans-serif;-webkit-font-smoothing:antialiased;
+  -webkit-user-select:none;user-select:none;cursor:default}
+.ic{display:block;flex:none}
+
+/* ---- note screen (components/notes/NoteDetailView + NoteDetailModal) ---- */
+.page{position:absolute;left:0;right:0;top:0;bottom:0;background:#fff}
+.sheet{position:absolute;left:0;right:0;top:64px;height:788px;background:#fff;border-radius:24px 24px 0 0;overflow:hidden}
+.grab{height:30px;padding-top:14px;display:flex;justify-content:center}
+.grab i{display:block;width:36px;height:5px;border-radius:3px;background:rgba(0,0,0,.2)}
+.hdr{padding:12px 16px}
+.row{display:flex;align-items:center;height:40px}
+.cbtn{padding:4px}
+.circ{width:32px;height:32px;border-radius:16px;background:#f5f5f5;display:flex;align-items:center;justify-content:center}
+.fill{flex:1}
+.icons{display:flex;gap:14px;align-items:center}
+.icons>span{padding:2px}
+.crumbs{margin-top:18px;padding:4px 0;display:flex;align-items:center;white-space:nowrap}
+.home{padding:6px 4px 6px 0}
+.chev{margin:0 6px}
+.crumb{padding:6px 2px;font-size:16px;font-weight:500;line-height:19px}
+.title{padding:20px 16px 0;margin-bottom:8px;font-size:24px;font-weight:700;line-height:29px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.files{padding:0 16px;margin-bottom:11.5px}
+.files-h{display:flex;align-items:center;margin-bottom:8px;color:#646464;font-size:14px;font-weight:600;line-height:17px}
+.files-h span{margin-left:6px}
+.file{display:flex;align-items:center;background:#f5f5f5;border-radius:10px;padding:10px;margin-bottom:6px}
+.file-t{margin-left:8px;min-width:0}
+.file-n{font-size:14px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-s{font-size:11px;line-height:13px;color:#646464;white-space:nowrap}
+/* the editor page (scripts/build-editor-html.mjs in the app) */
+.editor{padding:6px 16px 0}
+.nb{font-size:17px;line-height:26px;letter-spacing:-.2px}
+.nb>*{margin:0 0 8px}
+.nb p{font-size:17px;line-height:26px}
+.nb h2{font-size:22px;font-weight:600;margin:14px 0 6px;line-height:28px;letter-spacing:-.3px}
+.nb h3{font-size:18px;font-weight:600;margin:12px 0 4px;line-height:24px}
+.nb b{font-weight:700}
+.nb .li{position:relative;padding-left:24px;margin:0 0 4px}
+.nb .li.end{margin-bottom:8px}
+.nb .li .mk{position:absolute;left:0;top:0;width:13px;text-align:right}
+.nb .li.dot .mk{left:0;width:24px;text-align:left}
+.nb .li.dot .mk::before{content:"";position:absolute;left:5.6px;top:10.2px;width:6.4px;height:6.4px;border-radius:50%;background:currentColor}
+.nb hr{border:none;border-top:1px solid #e0e0e0;margin:16px 0;height:0}
+.nb .task{display:flex;align-items:flex-start;gap:10px;padding-left:2px;margin:0 0 8px}
+.nb .task .box{flex:none;margin-top:3px;width:20px;height:20px;border:1.5px solid #a0a0a0;border-radius:5px}
+.nb .blur{filter:blur(3.6px)}
+.bottom-fade{position:absolute;left:0;right:0;bottom:0;height:64px;background:linear-gradient(rgba(255,255,255,0),#fff 78%);z-index:5;pointer-events:none}
+
+
+/* ---- motion ---- */
+@keyframes sheetUp{from{transform:translateY(788px)}to{transform:none}}
+@keyframes sheetShadow{0%,55%{box-shadow:0 -4px 26px rgba(0,0,0,.13)}100%{box-shadow:0 -4px 26px rgba(0,0,0,0)}}
+@keyframes pageUp{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes blockIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes uncover{from{transform:translateX(0)}to{transform:translateX(var(--dx))}}
+@keyframes drawRule{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.blk{position:relative;animation:blockIn .5s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}
+/* A white cover with a soft leading edge slides off each line: the text writes itself in. */
+.cover{position:absolute;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 44px,#fff);
+  animation:uncover var(--t) linear var(--d) both}
+.nb hr.blk{transform-origin:0 50%;animation:drawRule .5s cubic-bezier(.3,.7,.2,1) var(--d) both}
+
+#back{z-index:0}
+.stage{position:absolute;inset:0;z-index:1}
+@keyframes sheetShadow2{0%{box-shadow:0 -4px 26px rgba(0,0,0,0)}6%,55%{box-shadow:0 -4px 26px rgba(0,0,0,.13)}100%{box-shadow:0 -4px 26px rgba(0,0,0,0)}}
+#sheet{animation:sheetUp .9s cubic-bezier(.2,.9,.25,1) var(--open) both, sheetShadow2 1.3s linear var(--open) both}
+.title,.files{animation:riseIn .6s cubic-bezier(.2,.8,.2,1) var(--d) both}
+
+.thread { position:absolute; left:0; right:0; top:113px; bottom:0; overflow:hidden; z-index:1; }
+#chat { top:10px; }
+.fade-top { position:absolute; left:0; right:0; top:113px; height:36px; z-index:5; pointer-events:none;
+  background: linear-gradient(to bottom, #fff 0%, rgba(255,255,255,.45) 55%, rgba(255,255,255,0) 100%); }
+.fade-bot { position:absolute; left:0; right:0; bottom:0; height:28px; z-index:5; pointer-events:none;
+  background: linear-gradient(to top, #fff 0%, rgba(255,255,255,.45) 55%, rgba(255,255,255,0) 100%); }
+.orb { z-index:8; transform-origin:50% 50%; }
+.corner-btn { z-index:10; }
+.slot { position:relative; }
+.slot > .step { position:absolute; left:0; top:0; right:0; }
+.step .step-mark svg { transform-origin:50% 50%; }
+.steps { margin-bottom:12px; }
+.answer .w { display:inline; }
+.answer { display:flex; flex-direction:column; }
+.answer p { margin:10px 0 8px; }
+.answer ul { margin:0 0 8px 8px; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; padding:2px 0; margin-bottom:10px; align-items:flex-start; }
+.chip { display:flex; align-items:center; background:#f0f0f0; border:1px solid #e2e2e2; border-radius:12px; padding:4px 10px; max-width:220px; }
+.chip-ic { width:28px; height:28px; border-radius:6px; margin-right:8px; background:#e2e2e2; display:flex; align-items:center; justify-content:center; color:#0a0a0a; flex:none; }
+.chip-name { font-size:13px; font-weight:500; color:#0a0a0a; white-space:nowrap; }
+.chip-size { font-size:11px; color:#6b6b6b; }
+.chip-x { margin-left:8px; width:22px; height:22px; border-radius:11px; background:#e2e2e2; display:flex; align-items:center; justify-content:center; color:#0a0a0a; flex:none; }
+.acb { position:absolute; left:16px; right:16px; bottom:190px; z-index:20; }
+.acb-card { background:#fff; border:1px solid #e6e6e6; border-radius:20px; padding:10px; box-shadow:0 6px 14px rgba(0,0,0,.12); }
+.acb-chips { display:flex; gap:8px; padding:6px 4px; }
+.acb-chips .chip { padding-right:4px; }
+.acb-row { display:flex; align-items:flex-end; gap:8px; margin-top:8px; }
+.acb-btn { width:40px; height:40px; border-radius:20px; display:flex; align-items:center; justify-content:center; flex:none; }
+.acb-clip { background:#f2f2f2; color:#6b6b6b; }
+.acb-send { background:#0a0a0a; color:#fff; }
+.acb-input { flex:1; min-height:40px; border-radius:18px; background:#f2f2f2; padding:10px 14px; font-size:16px; line-height:20px; color:#0a0a0a; }
+.note-card { will-change: transform, opacity; }
+</style>
+</head>
+<body>
+<div class="screen" id="back"></div>
+<div class="stage">
+  <div class="sheet" id="sheet">
+    <div class="grab"><i></i></div>
+    <div class="hdr">
+      <div class="row">
+        <div class="cbtn"><div class="circ"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></div></div>
+        <div class="fill"></div>
+        <div class="icons">
+          <span><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></span>
+          <span><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg></span>
+          <span><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg></span>
+          <span><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>
+          <span><div class="circ"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></div></span>
+        </div>
+      </div>
+      <div class="crumbs" id="crumbs"></div>
+    </div>
+    <div class="title" id="title"></div>
+    <div id="files"></div>
+    <div class="editor"><div class="nb" id="body"></div></div>
+    <div class="bottom-fade"></div>
+  </div>
+</div>
+<script src="../kit/kit.js"></script>
+<script>
+var TAP = 0.3, OPEN = 0.55;
+var USER_PLUS = "<svg class=\"ic\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><line x1=\"19\" x2=\"19\" y1=\"8\" y2=\"14\"/><line x1=\"22\" x2=\"16\" y1=\"11\" y2=\"11\"/></svg>";
+var BACK = {
+ "en": {
+  "chat": {
+   "kind": "file",
+   "file": {
+    "name": "Quote Rossi P….pdf",
+    "size": "53 KB"
+   },
+   "text": "Save this quote",
+   "opening": "Looking at the files you sent",
+   "steps": [
+    {
+     "text": "Saving quote",
+     "chev": true
+    }
+   ],
+   "answer": [
+    {
+     "p": "I have saved the quote from Rossi Print Shop to your notes."
+    },
+    {
+     "link": "Rossi Print Shop — Quote No. 2026-118"
+    }
+   ],
+   "card": {
+    "title": "Rossi Print Shop — Quote No. 2026-118",
+    "preview": "Quote No. 2026-118 from Rossi Print Shop for Christmas box labels (€340.00 + VAT), valid for 30 days."
+   },
+   "clock": 4.7
+  }
+ },
+ "it": {
+  "chat": {
+   "kind": "file",
+   "file": {
+    "name": "Preventivo Ti….pdf",
+    "size": "51 KB"
+   },
+   "text": "Salva questo preventivo",
+   "opening": "Guardo i file che mi hai mandato",
+   "steps": [
+    {
+     "text": "Salvo il preventivo",
+     "chev": true
+    }
+   ],
+   "answer": [
+    {
+     "p": "Ho salvato il preventivo della Tipografia Rossi per le etichette natalizie."
+    },
+    {
+     "link": "Preventivo n. 2026-118 — Tipografia Rossi"
+    }
+   ],
+   "card": {
+    "title": "Preventivo n. 2026-118 — Tipografia Rossi",
+    "preview": "Preventivo n. 2026-118 di Tipografia Rossi per Lisa Moretti: 2.000 etichette tonde per le confezioni di Natale."
+   },
+   "clock": 4.6
+  }
+ }
+};
+
+function buildChatFinal(back, C) {
+  var K = KIT;
+  back.innerHTML = K.drawerButton() + K.trashButton() + K.cornerButtons() + K.tabBar('record') +
+    '<div class="thread"><div class="chat" id="chat"></div></div><div class="fade-top"></div><div class="fade-bot"></div>';
+  var chat = back.querySelector('#chat');
+  var userHTML;
+  if (C.kind === 'file') {
+    userHTML = '<div class="msg-user">' + K.chat.label() + '<div class="chips"><div class="chip"><div class="chip-ic">' +
+      K.icon('file-text', { size: 16, stroke: 2, color: '#0a0a0a' }) + '</div><div><div class="chip-name">' + K.esc(C.file.name) +
+      '</div><div class="chip-size">' + K.esc(C.file.size) + '</div></div></div></div><div class="msg-text">' + K.esc(C.text) + '</div></div>';
+  } else userHTML = K.chat.voice(C.secs, { play: true });
+  var steps = '<div class="steps">' + (C.fold ? K.chat.step(C.fold, { chevron: true }) : K.chat.step(C.steps[0].text, { chevron: C.steps[0].chev })) + '</div>';
+  var ans = '<div class="answer">';
+  C.answer.forEach(function (b) {
+    if (b.p) ans += '<p>' + K.esc(b.p) + '</p>';
+    if (b.link) ans += '<p><a class="link">' + K.esc(b.link) + '</a></p>';
+    if (b.ul) ans += '<ul>' + b.ul.map(function (x) { return '<li><a class="link">' + K.esc(x) + '</a></li>'; }).join('') + '</ul>';
+    if (b.lines) ans += '<p>' + b.lines.map(function (x) { return '<a class="link">' + K.esc(x) + '</a>'; }).join('<br>') + '</p>';
+  });
+  ans += '</div>';
+  chat.innerHTML = userHTML + '<div class="asst">' + steps + ans + (C.card ? K.chat.noteCard(C.card) : '') + '</div>';
+  if (C.scroll) chat.style.transform = 'translateY(' + (-C.scroll) + 'px)';
+  var small = K.orb({ size: 140, glass: true });
+  small.el.style.left = (196.5 - 70) + 'px';
+  small.el.style.top = (852 - 90 - 140) + 'px';
+  back.appendChild(small.el);
+  small.set(C.clock, K.orbWobble(0));
+  return { target: chat.querySelector('.note-card'), press: 'opacity' };
+}
+function buildNotesList(back, N) {
+  var K = KIT;
+  var crumbs = '<span>' + K.esc(K.t('notes:home')) + '</span>' + N.crumbs.map(function (c) { return '<i>/</i><span>' + K.esc(c) + '</span>'; }).join('');
+  var rows = N.rows.map(function (r) {
+    return '<div class="nl-row"><div class="nl-tile">' + K.icon('file-text', { size: 22, stroke: 2 }) + '</div><div class="nl-t"><div class="nl-name">' +
+      K.esc(r.title) + '</div><div class="nl-sum">' + K.esc(r.summary) + '</div></div></div>';
+  }).join('');
+  back.innerHTML = K.drawerButton() +
+    '<div class="nl-hdr"><div class="nl-sp"></div><div class="nl-ib">' + K.icon('arrow-left', { size: 22, stroke: 2 }) + '</div><div class="nl-title">' +
+    K.esc(N.crumbs[N.crumbs.length - 1]) + '</div><div class="nl-ib">' + K.icon('search', { size: 22, stroke: 2 }) + '</div><div class="nl-ib">' + USER_PLUS +
+    '</div><div class="nl-ib">' + K.icon('plus', { size: 22, stroke: 2 }) + '</div></div>' +
+    '<div class="nl-crumbs">' + crumbs + '</div><div class="nl-list">' + rows + '</div><div class="nl-fade"></div><div class="nl-fade-b"></div>' +
+    K.tabBar('notes') + '<div class="back-dim"></div>';
+  return { target: back.querySelector('.nl-row'), press: 'scale' };
+}
+
+var DATA = {
+  "en": {
+    "crumbs": [
+      "Work",
+      "Suppliers"
+    ],
+    "title": "Rossi Print Shop — Quote No. 2026-118",
+    "file": {
+      "head": "Original Files",
+      "name": "Quote Rossi Print Shop.pdf",
+      "sub": "53 KB · Kept on this device"
+    },
+    "blocks": [
+      [
+        "h2",
+        "Rossi Print Shop — Quote No. 2026-118"
+      ],
+      [
+        "ul",
+        "<b>Date:</b> November 5, 2026"
+      ],
+      [
+        "ul",
+        "<b>Valid until:</b> November 30, 2026"
+      ],
+      [
+        "ul",
+        "<b>Client:</b> Lisa Moretti"
+      ],
+      [
+        "ul",
+        "<b>Project:</b> Labels for Christmas gift boxes"
+      ],
+      [
+        "h3",
+        "Items &amp; Costs"
+      ],
+      [
+        "ul",
+        "<b>Round labels (6 cm, matte paper, full colour):</b> 2,000 pcs @ €0.12 → €240.00"
+      ],
+      [
+        "ul",
+        "<b>Gold foil for logo:</b> 2,000 pcs @ €0.04 → €80.00"
+      ],
+      [
+        "ul",
+        "<b>Design adjustment &amp; proof:</b> 1 @ €20.00 → €20.00"
+      ],
+      [
+        "ul",
+        "<b>Total (VAT excluded):</b> €340.00"
+      ],
+      [
+        "h3",
+        "Terms &amp; Contact"
+      ],
+      [
+        "ul",
+        "<b>Delivery:</b> 10 working days from proof approval"
+      ]
+    ]
+  },
+  "it": {
+    "crumbs": [
+      "Lavoro",
+      "Fornitori"
+    ],
+    "title": "Preventivo n. 2026-118 — Tipografia Rossi",
+    "file": {
+      "head": "File Originali",
+      "name": "Preventivo Tipografia Rossi.pdf",
+      "sub": "51 KB · Conservato su questo dispositivo"
+    },
+    "blocks": [
+      [
+        "h2",
+        "Dati fornitore"
+      ],
+      [
+        "ul",
+        "<b>Fornitore:</b> Tipografia Rossi"
+      ],
+      [
+        "ul",
+        "<b>Indirizzo:</b> <span class=\"blur\">Via Esempio 00, 00000 Cittadina</span>"
+      ],
+      [
+        "ul",
+        "<b>Email:</b> <span class=\"blur\">nome.cognome@esempio.it</span>"
+      ],
+      [
+        "ul",
+        "<b>Telefono:</b> <span class=\"blur\">+39 000 000 0000</span>"
+      ],
+      [
+        "h2",
+        "Dettagli preventivo"
+      ],
+      [
+        "ul",
+        "<b>Numero:</b> 2026-118"
+      ],
+      [
+        "ul",
+        "<b>Data:</b> 5 novembre 2026"
+      ],
+      [
+        "ul",
+        "<b>Validità:</b> 30 novembre 2026"
+      ],
+      [
+        "ul",
+        "<b>Cliente:</b> Lisa Moretti"
+      ],
+      [
+        "ul",
+        "<b>Oggetto:</b> Etichette per le confezioni regalo di Natale"
+      ],
+      [
+        "h2",
+        "Voci di costo"
+      ],
+      [
+        "ul",
+        "<b>Etichette tonde (6 cm, carta opaca, quadricromia):</b> 2.000 pz × 0,12 € = 240,00 €"
+      ],
+      [
+        "ul",
+        "<b>Lamina oro per il logo:</b> 2.000 pz × 0,04 € = 80,00 €"
+      ]
+    ]
+  }
+};
+(function () {
+  var lang = new URLSearchParams(location.search).get('lang') === 'it' ? 'it' : 'en';
+  var L = DATA[lang];
+  document.documentElement.lang = lang;
+  var crumbs = '<span class="home">' + "<svg class=\"ic\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#646464\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>" + '</span>';
+  L.crumbs.forEach(function (c) { crumbs += "<svg class=\"ic chev\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#a0a0a0\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg>" + '<span class="crumb">' + c + '</span>'; });
+  document.getElementById('crumbs').innerHTML = crumbs;
+  document.getElementById('title').textContent = L.title;
+  if (L.file) {
+    var f = document.getElementById('files');
+    f.className = 'files';
+    f.innerHTML = '<div class="files-h">' + "<svg class=\"ic\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#646464\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551\"/></svg>" + '<span>' + L.file.head + '</span></div>' +
+      '<div class="file">' + "<svg class=\"ic\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0a0a0a\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/></svg>" + '<div class="file-t"><div class="file-n">' + L.file.name +
+      '</div><div class="file-s">' + L.file.sub + '</div></div></div>';
+  }
+  var html = '';
+  L.blocks.forEach(function (b, i) {
+    var kind = b[0], h = b[1] || '', next = L.blocks[i + 1];
+    if (kind === 'h2' || kind === 'h3' || kind === 'p') html += '<' + kind + ' class="blk">' + h + '</' + kind + '>';
+    else if (kind === 'hr') html += '<hr class="blk">';
+    else if (kind === 'task') html += '<div class="task blk"><span class="box"></span><div>' + h + '</div></div>';
+    else {
+      var isOl = kind.indexOf('ol') === 0;
+      var end = !next || next[0].slice(0, 2) !== kind.slice(0, 2);
+      html += '<div class="li blk' + (isOl ? '' : ' dot') + (end ? ' end' : '') + '"><span class="mk">' + (isOl ? kind.slice(3) + '.' : '') + '</span>' + h + '</div>';
+    }
+  });
+  document.getElementById('body').innerHTML = html;
+
+  // ---- the body writes itself in, line by line ----
+  var SPEED = 2000, G = 44;            // px per second, soft edge width
+  function linesOf(el) {
+    var base = el.getBoundingClientRect();
+    var r = document.createRange();
+    r.selectNodeContents(el);
+    var rects = Array.prototype.slice.call(r.getClientRects()).filter(function (q) { return q.width > 0.5 && q.height > 0.5; });
+    var lines = [];
+    rects.forEach(function (q) {
+      var top = q.top - base.top, bottom = q.bottom - base.top, left = q.left - base.left, right = q.right - base.left;
+      var mid = (top + bottom) / 2;
+      var hit = null;
+      for (var i = 0; i < lines.length; i++) if (mid > lines[i].top && mid < lines[i].bottom) { hit = lines[i]; break; }
+      if (hit) { hit.left = Math.min(hit.left, left); hit.right = Math.max(hit.right, right); hit.top = Math.min(hit.top, top); hit.bottom = Math.max(hit.bottom, bottom); }
+      else lines.push({ top: top, bottom: bottom, left: left, right: right });
+    });
+    lines.sort(function (a, b) { return a.top - b.top; });
+    return lines;
+  }
+  function writeBody(body, t) {
+    var blocks = body.querySelectorAll('.blk');
+    for (var b = 0; b < blocks.length; b++) {
+      var el = blocks[b];
+      el.style.setProperty('--d', (t - 0.04).toFixed(3) + 's');
+      if (el.tagName === 'HR') { t += 0.3; continue; }
+      var lines = linesOf(el), last = 0;
+      for (var k = 0; k < lines.length; k++) {
+        var L = lines[k], w = L.right - L.left, dur = (w + G) / SPEED + 0.06;
+        var c = document.createElement('i');
+        c.className = 'cover';
+        c.style.cssText = 'left:' + (L.left - G).toFixed(1) + 'px;top:' + (L.top - 2).toFixed(1) + 'px;height:' + (L.bottom - L.top + 4).toFixed(1) +
+          'px;width:' + (el.clientWidth - L.left + G + 30).toFixed(1) + 'px;--dx:' + (w + G + 2).toFixed(1) + 'px;--t:' + dur.toFixed(3) + 's;--d:' + t.toFixed(3) + 's';
+        el.appendChild(c);
+        last = dur;
+        if (k < lines.length - 1) t += dur * 0.8;
+      }
+      t += last * 0.9 + 0.07;
+    }
+    return t;
+  }
+
+  // Schedule: the sheet rises, then the title, then the body writes itself in.
+  document.getElementById('sheet').style.setProperty('--open', OPEN + 's');
+  if (document.getElementById('back')) document.getElementById('back').style.setProperty('--open', OPEN + 's');
+  var t = OPEN + 0.72;
+  document.getElementById('title').style.setProperty('--d', t + 's');
+  t += 0.24;
+  if (L.file) { document.getElementById('files').style.setProperty('--d', t + 's'); t += 0.26; }
+  t = writeBody(document.getElementById('body'), t + 0.1);
+  window.SCREEN = { duration: Math.max(5, Math.min(7, Math.ceil((t + 0.95) * 10) / 10)) };
+})();
+
+(function () {
+  var K = KIT;
+  var back = document.getElementById('back');
+  var B = BACK[K.lang];
+  var built = B.list ? buildNotesList(back, B.list) : buildChatFinal(back, B.chat);
+  document.body.insertAdjacentHTML('beforeend', K.statusBar());
+  var target = built.target, r = target.getBoundingClientRect();
+  K.touch(r.left + r.width / 2, r.top + r.height / 2, TAP, { parent: back });
+  var D = window.SCREEN.duration;
+  function seek(t) {
+    // Pressed: the card dims (Pressable), the row shrinks a little (PressableScale 0.98).
+    var p = K.springIn(t, TAP, { response: 0.16, damping: 1, dur: 0.2 }) - K.springIn(t, TAP + 0.16, { response: 0.32, damping: 1, dur: 0.42 });
+    if (built.press === 'opacity') target.style.opacity = (1 - 0.25 * p).toFixed(3);
+    else target.style.transform = 'scale(' + (1 - 0.02 * p).toFixed(4) + ')';
+  }
+  K.run({ duration: D, seek: seek });
+})();
+
+</script>
+</body>
+</html>

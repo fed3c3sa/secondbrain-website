@@ -1,0 +1,121 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=393">
+<title>SecondBrain - iPhone Calendar sync</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* app/calendar-sync.tsx: header with back arrow, setting cards (#f5f5f5, r12, pad 16,
+     gap 12), iOS switches. Layout follows assets/shot-sync.png. */
+  .hdr { position: absolute; left: 0; right: 0; top: 64.5px; height: 56px; border-bottom: 0.5px solid #e6e6e6; }
+  .hdr svg { position: absolute; left: 20px; top: 16px; color: #0a0a0a; }
+  .hdr .ttl { position: absolute; left: 60px; top: 17.5px; font-size: 18px; font-weight: 600; line-height: 22px; color: #0a0a0a; white-space: nowrap; }
+  .card { position: absolute; left: 16px; width: 361px; border-radius: 12px; background: #f5f5f5; overflow: hidden; }
+  .card .ic { position: absolute; left: 16px; color: #646464; }
+  .card .col { position: absolute; left: 48px; top: 16px; width: 222px; }
+  .card.simple .col { width: 297px; top: 16px; }
+  .card .t { font-size: 16px; font-weight: 500; line-height: 20.5px; color: #0a0a0a; }
+  .card .desc { position: relative; margin-top: 2px; }
+  .card .desc div { position: absolute; left: 0; top: 0; width: 222px; font-size: 13px; line-height: 15.75px; color: #646464; }
+  .card .switch { position: absolute; right: 16px; top: 16px; }
+  .card.red .t, .card.red .ic { color: #ef4444; }
+  .foot { position: absolute; left: 20px; right: 20px; font-size: 12px; line-height: 15px; color: #646464; }
+</style>
+</head>
+<body>
+<div class="screen" id="screen"></div>
+<script src="../kit/kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = KIT, t = K.t;
+  var screen = document.getElementById('screen');
+  function toggleCard(id, title, off, on, d) {
+    return '<div class="card tog" id="' + id + '">' + K.icon('calendar', { size: 20, stroke: 2, cls: 'ic' }) +
+      '<div class="col"><div class="t">' + K.esc(title) + '</div><div class="desc"><div class="d-off">' + K.esc(off) + '</div><div class="d-on">' + K.esc(on) + '</div></div></div>' +
+      K.switchHTML('s26') + '</div>';
+  }
+  function simpleCard(id, icon, title, d, red) {
+    return '<div class="card simple' + (red ? ' red' : '') + '" id="' + id + '">' +
+      K.icon(icon, { size: 20, stroke: 2, cls: 'ic', style: 'top:16.25px' }) + '<div class="col"><div class="t">' + K.esc(title) + '</div></div></div>';
+  }
+  screen.innerHTML = K.statusBar() +
+    '<div class="hdr">' + K.icon('arrow-left', { size: 24, stroke: 2 }) + '<div class="ttl">' + K.esc(t('settings:calendarSync')) + '</div></div>' +
+    toggleCard('A', t('settings:calendarSyncEnable'), t('settings:calendarSyncDisabled'), t('settings:calendarSyncEnabled'), 150) +
+    toggleCard('B', t('settings:calendarImportEnable'), t('settings:calendarImportDisabled'), t('settings:calendarImportEnabled'), 250) +
+    simpleCard('C', 'refresh-cw', t('settings:calendarImportNow')) +
+    simpleCard('D', 'refresh-cw', t('settings:calendarSyncBackfill')) +
+    simpleCard('E', 'trash-2', t('settings:calendarSyncRemoveAll'), 350, true) +
+    '<div class="foot" id="F">' + K.esc(t('settings:calendarSyncDesc')) + '</div>';
+
+  function $(id) { return document.getElementById(id); }
+  function measure(id) {
+    var el = $(id), ttl = el.querySelector('.t'), off = el.querySelector('.d-off'), on = el.querySelector('.d-on');
+    return { el: el, title: ttl.getBoundingClientRect().height, off: off ? off.getBoundingClientRect().height : 0, on: on ? on.getBoundingClientRect().height : 0,
+             dOff: off, dOn: on, desc: el.querySelector('.desc'), sw: el.querySelector('.switch'), ic: el.querySelector('.ic') };
+  }
+  var A = measure('A'), B = measure('B');
+  function lineH(id) { return $(id).querySelector('.t').getBoundingClientRect().height; }
+  var hSimple = { C: 32 + lineH('C'), D: 32 + lineH('D'), E: 32 + lineH('E') };
+  ['C', 'D', 'E'].forEach(function (k) { $(k).style.height = hSimple[k] + 'px'; });
+
+  var TOP = 136.5, GAP = 16;
+  var TB = 0.9, TA = 1.9;  // import switches on first, then sync
+  var TP = 3.0;            // then "Sync existing events now" is pressed
+  var AT = 2.75, D = 5.5;
+
+  function toggleState(c, tt, t0) {
+    var p = K.springIn(tt, t0 + 0.05, { response: 0.42, damping: 0.78, dur: 0.75 });
+    K.setSwitch(c.sw, p);
+    // The description swaps out, then in (no two texts on top of each other).
+    var qOut = K.prog(tt, t0 + 0.08, 0.14), qIn = K.prog(tt, t0 + 0.2, 0.24, K.ease.inOutSine);
+    c.dOff.style.opacity = (1 - qOut).toFixed(3);
+    c.dOn.style.opacity = qIn.toFixed(3);
+    var g = K.prog(tt, t0 + 0.1, 0.45, K.ease.outCubic);
+    var dh = K.lerp(c.off, c.on, g);
+    c.desc.style.height = dh.toFixed(2) + 'px';
+    var h = 16 + c.title + 2 + dh + 16;
+    c.el.style.height = h.toFixed(2) + 'px';
+    c.ic.style.top = ((h - 20) / 2).toFixed(2) + 'px';
+    return h;
+  }
+  function slot(tt, t0, el, h, op, sc) {
+    var s = K.prog(tt, t0 + 0.2, 0.5, K.ease.outCubic);
+    var a = K.prog(tt, t0 + 0.38, 0.45, K.ease.outCubic);
+    el.style.opacity = (a * (op == null ? 1 : op)).toFixed(3);
+    el.style.transform = 'translateY(' + (8 * (1 - a)).toFixed(2) + 'px)' + (sc == null ? '' : ' scale(' + sc.toFixed(4) + ')');
+    return (h + GAP) * s;
+  }
+  function seek(tt) {
+    var hA = toggleState(A, tt, TA), hB = toggleState(B, tt, TB);
+    var yA = TOP, yB = yA + hA + GAP, yC = yB + hB + GAP;
+    var sC = slot(tt, TB, $('C'), hSimple.C);
+    var yD = yC + sC;
+    // The backfill press: PressableScale .98, the row at .5 while it works (app/calendar-sync.tsx).
+    var pr = K.springIn(tt, TP, { response: 0.16, damping: 1 }) - K.springIn(tt, TP + 0.14, { response: 0.4, damping: 0.9 });
+    var work = K.prog(tt, TP + 0.08, 0.15) * (1 - K.prog(tt, TP + 0.95, 0.25));
+    var sD = slot(tt, TA, $('D'), hSimple.D, 1 - 0.5 * work, 1 - 0.02 * pr);
+    var yE = yD + sD, yF = yE + hSimple.E + GAP;
+    $('A').style.top = yA + 'px';
+    $('B').style.top = yB.toFixed(2) + 'px';
+    $('C').style.top = yC.toFixed(2) + 'px';
+    $('D').style.top = yD.toFixed(2) + 'px';
+    $('E').style.top = yE.toFixed(2) + 'px';
+    $('F').style.top = yF.toFixed(2) + 'px';
+  }
+  // Taps on the two switches (their final spots).
+  seek(D);
+  function swCentre(c) { var r = c.sw.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+  var pb = swCentre(B), pa = swCentre(A);
+  K.touch(pb[0], pb[1], TB - 0.05);
+  K.touch(pa[0], pa[1], TA - 0.05);
+  var pd = $('D').getBoundingClientRect();
+  K.touch(pd.left + 110, pd.top + pd.height / 2, TP - 0.05);
+
+  K.run({ duration: D, seek: seek });
+  K.popCard($('A'), { scale: 1.25, at: AT, radius: 15, background: '#f5f5f5' });
+})();
+</script>
+</body>
+</html>

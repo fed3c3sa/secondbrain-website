@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=393, initial-scale=1">
+<title>How to 4a: in Claude</title>
+<!-- How to use it, step 4a: "In Claude". The Claude iOS app saving a menu to SecondBrain through its
+     connector (memory_search, then memory_save). Claude's look: warm off-white page, a serif for Claude's
+     words, the tool chips. No Claude or Anthropic mark (the spark is left out), no Apple logo.
+     Fonts: New York and SF Mono are read from the Mac's own system fonts (no network); Georgia and Menlo
+     stand in where they are missing. Page contract: ../README.md. 393 x 852, ?lang=en|it. -->
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+@font-face{font-family:"SB New York";src:url("file:///System/Library/Fonts/NewYork.ttf");font-weight:1 1000}
+@font-face{font-family:"SB SF Mono";src:url("file:///System/Library/Fonts/SFNSMono.ttf");font-weight:1 1000}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{width:393px;height:852px;overflow:hidden;position:relative;background:#fff;color:#0a0a0a;
+  font-family:system-ui,-apple-system,"SF Pro Text",sans-serif;-webkit-font-smoothing:antialiased;
+  -webkit-user-select:none;user-select:none;cursor:default}
+.ic{display:block;flex:none}
+
+body{background:#fbf9f5;color:#1a1915}
+.hdr{position:absolute;left:0;right:0;top:66px;height:32px}
+.menu{position:absolute;left:23px;top:8.8px}
+.ttl{position:absolute;left:0;right:0;top:5px;text-align:center;font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.43px;color:#1f1e1d;white-space:nowrap}
+.ttl svg{display:inline-block;vertical-align:-1px;margin-left:5px}
+.newchat{position:absolute;right:23px;top:7px}
+.thread{position:absolute;left:20px;right:20.5px;top:122px}
+.bubble-row{display:flex;justify-content:flex-end}
+.bubble{max-width:307px;background:#efeee5;border-radius:19px;padding:11.5px 16px 9px 16px;font-size:17px;line-height:22.5px;letter-spacing:-.34px;color:#1a1915}
+.chip{display:inline-flex;align-items:center;height:38.5px;padding:0 13.5px 0 13px;border:1px solid #e6e4dd;border-radius:10px;background:#fff}
+.chip .cb{width:20px;height:20px;border-radius:5px;background:#e9e9e6;display:flex;align-items:center;justify-content:center}
+.chip .cn{margin-left:9.5px;font-size:14px;font-weight:600;letter-spacing:-.1px;color:#1a1915;line-height:18px}
+.chip .ct{margin-left:9px;font-family:"SB SF Mono",Menlo,monospace;font-size:13px;line-height:18px;color:#8b8a86}
+.chip .cv{margin-left:13px}
+.chip1{margin-top:15.5px}
+.serif{font-family:"SB New York",ui-serif,Georgia,serif;font-size:17px;line-height:24.3px;letter-spacing:-.19px;color:#1a1915}
+.serif b{font-weight:700}
+.p1{margin-top:13px}
+.list{margin:11px 0 0;padding:0;list-style:none}
+.list li{position:relative;padding-left:26px;margin-bottom:2.7px}
+.list li::before{content:"";position:absolute;left:8.5px;top:10px;width:5.5px;height:5.5px;border-radius:50%;background:#1a1915;opacity:var(--b,0)}
+.chip2{margin-top:15px}
+.p2{margin-top:14px}
+.composer{position:absolute;left:12.5px;right:12.5px;bottom:31.5px;height:80px;background:#fff;border-radius:26px;border:1px solid #ebe9e3;box-shadow:0 1px 6px rgba(60,50,30,.04)}
+.composer .ph{position:absolute;left:17.5px;top:10.5px;font-size:17px;line-height:22px;letter-spacing:-.43px;color:#9a9893}
+.composer .plus{position:absolute;left:21.5px;bottom:15px}
+.composer .mic{position:absolute;right:18.5px;bottom:12.5px}
+.composer .typed{position:absolute;left:17.5px;right:17.5px;top:10.5px;font-size:17px;line-height:22.5px;letter-spacing:-.34px;color:#1a1915}
+.composer .send{position:absolute;right:11px;bottom:10px;width:32px;height:32px;border-radius:16px;background:#d97757;display:flex;align-items:center;justify-content:center}
+.ttl{opacity:0}
+.home{position:absolute;left:129.5px;width:134px;top:839px;height:5px;border-radius:3px;background:#000}
+/* motion */
+@keyframes send{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes chipIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes shimmer{from{background-position:120% 0}to{background-position:-60% 0}}
+.bubble{transform-origin:100% 100%;animation:send .6s cubic-bezier(.2,.85,.25,1) .52s both}
+.chip1{animation:chipIn .5s cubic-bezier(.2,.8,.2,1) var(--c1) both}
+.chip2{animation:chipIn .5s cubic-bezier(.2,.8,.2,1) var(--c2) both}
+/* the tool name shimmers while the call runs */
+.chip .ct{background:linear-gradient(100deg,#8b8a86 0 40%,#d9d7d0 50%,#8b8a86 60% 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.chip1 .ct{animation:shimmer .9s linear var(--c1) 2 both}
+.chip2 .ct{animation:shimmer .9s linear var(--c2) 2 both}
+.w{opacity:0}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <svg class="menu" width="23" height="15" viewBox="0 0 23 15"><path d="M1 1h21M1 7h21M1 13.6h14" stroke="#1f1e1d" stroke-width="1.9" stroke-linecap="round"/></svg>
+  <div class="ttl"><span id="title"></span><svg width="11" height="7" viewBox="0 0 11 7"><path d="M1 1.2 5.5 5.6 10 1.2" fill="none" stroke="#1f1e1d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <svg class="ic newchat" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1f1e1d" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>
+</div>
+<div class="thread" id="thread">
+  <div class="bubble-row"><div class="bubble" id="user"></div></div>
+  <div class="chip chip1"><span class="cb"><svg width="14.5" height="12.47" viewBox="0 0 24 20.64"><path d="M6.35 9.52L6.17 5.10M6.35 9.52L8.22 14.79M6.35 9.52L12.23 8.37M6.35 9.52L0.86 8.51M6.35 9.52L3.57 12.52M17.36 5.25L12.23 8.37M17.36 5.25L19.36 8.50M17.36 5.25L17.24 2.13M17.36 5.25L10.71 3.28M6.17 5.10L12.23 8.37M6.17 5.10L8.03 1.29M6.17 5.10L2.24 4.22M8.22 14.79L12.99 14.31M8.22 14.79L9.94 12.04M8.22 14.79L3.57 12.52M12.23 8.37L9.94 12.04M12.23 8.37L16.06 10.76M12.23 8.37L10.71 3.28M12.99 14.31L18.88 14.47M12.99 14.31L9.94 12.04M12.99 14.31L14.87 19.73M12.99 14.31L16.06 10.76M12.99 14.31L16.26 16.66M8.03 1.29L13.19 0.82M8.03 1.29L2.24 4.22M8.03 1.29L10.71 3.28M19.36 8.50L22.17 13.00M19.36 8.50L16.06 10.76M19.36 8.50L23.10 8.89M19.36 8.50L21.54 5.41M18.88 14.47L22.17 13.00M18.88 14.47L16.06 10.76M18.88 14.47L16.26 16.66M22.17 13.00L23.10 8.89M14.87 19.73L16.26 16.66M0.86 8.51L2.24 4.22M0.86 8.51L3.57 12.52M23.10 8.89L21.54 5.41M21.54 5.41L17.24 2.13M13.19 0.82L17.24 2.13M13.19 0.82L10.71 3.28" fill="none" stroke="#2a2a2a" stroke-width="0.95" stroke-linecap="round"/><g fill="#2a2a2a"><circle cx="6.35" cy="9.52" r="1.05"/><circle cx="17.36" cy="5.25" r="1.05"/><circle cx="6.17" cy="5.10" r="1.05"/><circle cx="8.22" cy="14.79" r="1.05"/><circle cx="12.23" cy="8.37" r="1.05"/><circle cx="12.99" cy="14.31" r="1.05"/><circle cx="8.03" cy="1.29" r="1.05"/><circle cx="19.36" cy="8.50" r="1.05"/><circle cx="18.88" cy="14.47" r="1.05"/><circle cx="9.94" cy="12.04" r="1.05"/><circle cx="22.17" cy="13.00" r="1.05"/><circle cx="14.87" cy="19.73" r="1.05"/><circle cx="16.06" cy="10.76" r="1.05"/><circle cx="0.86" cy="8.51" r="1.05"/><circle cx="23.10" cy="8.89" r="1.05"/><circle cx="21.54" cy="5.41" r="1.05"/><circle cx="13.19" cy="0.82" r="1.05"/><circle cx="16.26" cy="16.66" r="1.05"/><circle cx="2.24" cy="4.22" r="1.05"/><circle cx="3.57" cy="12.52" r="1.05"/><circle cx="17.24" cy="2.13" r="1.05"/><circle cx="10.71" cy="3.28" r="1.05"/></g></svg></span><span class="cn">SecondBrain</span><span class="ct">memory_search</span><svg class="cv" width="7" height="12" viewBox="0 0 7 12"><path d="M1 1l5 5-5 5" fill="none" stroke="#9a9893" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="serif p1" id="p1"></div>
+  <ul class="serif list" id="list"></ul>
+  <div class="chip chip2"><span class="cb"><svg width="14.5" height="12.47" viewBox="0 0 24 20.64"><path d="M6.35 9.52L6.17 5.10M6.35 9.52L8.22 14.79M6.35 9.52L12.23 8.37M6.35 9.52L0.86 8.51M6.35 9.52L3.57 12.52M17.36 5.25L12.23 8.37M17.36 5.25L19.36 8.50M17.36 5.25L17.24 2.13M17.36 5.25L10.71 3.28M6.17 5.10L12.23 8.37M6.17 5.10L8.03 1.29M6.17 5.10L2.24 4.22M8.22 14.79L12.99 14.31M8.22 14.79L9.94 12.04M8.22 14.79L3.57 12.52M12.23 8.37L9.94 12.04M12.23 8.37L16.06 10.76M12.23 8.37L10.71 3.28M12.99 14.31L18.88 14.47M12.99 14.31L9.94 12.04M12.99 14.31L14.87 19.73M12.99 14.31L16.06 10.76M12.99 14.31L16.26 16.66M8.03 1.29L13.19 0.82M8.03 1.29L2.24 4.22M8.03 1.29L10.71 3.28M19.36 8.50L22.17 13.00M19.36 8.50L16.06 10.76M19.36 8.50L23.10 8.89M19.36 8.50L21.54 5.41M18.88 14.47L22.17 13.00M18.88 14.47L16.06 10.76M18.88 14.47L16.26 16.66M22.17 13.00L23.10 8.89M14.87 19.73L16.26 16.66M0.86 8.51L2.24 4.22M0.86 8.51L3.57 12.52M23.10 8.89L21.54 5.41M21.54 5.41L17.24 2.13M13.19 0.82L17.24 2.13M13.19 0.82L10.71 3.28" fill="none" stroke="#2a2a2a" stroke-width="0.95" stroke-linecap="round"/><g fill="#2a2a2a"><circle cx="6.35" cy="9.52" r="1.05"/><circle cx="17.36" cy="5.25" r="1.05"/><circle cx="6.17" cy="5.10" r="1.05"/><circle cx="8.22" cy="14.79" r="1.05"/><circle cx="12.23" cy="8.37" r="1.05"/><circle cx="12.99" cy="14.31" r="1.05"/><circle cx="8.03" cy="1.29" r="1.05"/><circle cx="19.36" cy="8.50" r="1.05"/><circle cx="18.88" cy="14.47" r="1.05"/><circle cx="9.94" cy="12.04" r="1.05"/><circle cx="22.17" cy="13.00" r="1.05"/><circle cx="14.87" cy="19.73" r="1.05"/><circle cx="16.06" cy="10.76" r="1.05"/><circle cx="0.86" cy="8.51" r="1.05"/><circle cx="23.10" cy="8.89" r="1.05"/><circle cx="21.54" cy="5.41" r="1.05"/><circle cx="13.19" cy="0.82" r="1.05"/><circle cx="16.26" cy="16.66" r="1.05"/><circle cx="2.24" cy="4.22" r="1.05"/><circle cx="3.57" cy="12.52" r="1.05"/><circle cx="17.24" cy="2.13" r="1.05"/><circle cx="10.71" cy="3.28" r="1.05"/></g></svg></span><span class="cn">SecondBrain</span><span class="ct">memory_save</span><svg class="cv" width="7" height="12" viewBox="0 0 7 12"><path d="M1 1l5 5-5 5" fill="none" stroke="#9a9893" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="serif p2" id="p2"></div>
+</div>
+<div class="composer">
+  <div class="ph" id="reply"></div>
+  <div class="typed" id="typed"></div>
+  <div class="send" id="send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></div>
+  <svg class="plus" width="20" height="20" viewBox="0 0 20 20"><path d="M10 2v16M2 10h16" stroke="#1f1e1d" stroke-width="1.8" stroke-linecap="round"/></svg>
+  <svg class="mic" width="17" height="24" viewBox="0 0 17 24"><rect x="4.6" y="1" width="7.8" height="13.6" rx="3.9" fill="none" stroke="#1f1e1d" stroke-width="1.8"/><path d="M1.3 10.6a7.2 7.2 0 0 0 14.4 0M8.5 17.9v4.6" fill="none" stroke="#1f1e1d" stroke-width="1.8" stroke-linecap="round"/></svg>
+</div>
+<div class="home"></div>
+<script src="../kit/kit.js"></script>
+<script>
+var DATA = {
+  "en": {
+    "title": "Tasting evening menu",
+    "user": "Help me plan a simple menu for Thursday's tasting evening, then save it in my SecondBrain.",
+    "p1": "You already have Giulia's wines and the checklist in SecondBrain. Here is a menu that goes with them:",
+    "list": [
+      "Pecorino with chestnut honey",
+      "Crostini with your grandma's fig jam",
+      "Almond biscuits"
+    ],
+    "p2": "Saved as **Tasting evening menu** in Work › Shop › Events.",
+    "reply": "Reply to Claude..."
+  },
+  "it": {
+    "title": "Menu della degustazione",
+    "user": "Mi aiuti a preparare un menu semplice per la degustazione di giovedì? Poi salvalo nel mio SecondBrain.",
+    "p1": "Nel tuo SecondBrain ci sono già i vini di Giulia. Ecco un menu che si abbina bene:",
+    "list": [
+      "Pecorino con miele di castagno",
+      "Crostini con la marmellata di fichi della nonna",
+      "Biscotti alle mandorle"
+    ],
+    "p2": "Fatto: l’ho salvato come **Menu della degustazione** in Lavoro › Negozio › Eventi.",
+    "reply": "Rispondi a Claude..."
+  }
+};
+(function () {
+  var lang = new URLSearchParams(location.search).get('lang') === 'it' ? 'it' : 'en';
+  var L = DATA[lang];
+  document.documentElement.lang = lang;
+  document.getElementById('title').textContent = L.title;
+  document.getElementById('user').textContent = L.user;
+  document.getElementById('reply').textContent = L.reply;
+  // Claude's words stream in: every word is laid out from the start (no reflow) and fades in on its turn.
+  var words = [];
+  function stream(el, text, t0, rate) {
+    var parts = text.split(/(\*\*[^*]+\*\*)/), html = '', t = t0;
+    parts.forEach(function (part) {
+      var bold = /^\*\*/.test(part);
+      var s = bold ? part.slice(2, -2) : part;
+      s.split(/(\s+)/).forEach(function (w) {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { html += w; return; }
+        var i = words.length;
+        words.push(t);
+        t += rate;
+        html += '<span class="w" data-i="' + i + '">' + (bold ? '<b>' + w + '</b>' : w) + '</span>';
+      });
+    });
+    el.innerHTML = html;
+    return t;
+  }
+  var SEND = 0.5, c1 = 1.3, t = 2.05;
+  t = stream(document.getElementById('p1'), L.p1, t, 0.042);
+  var ul = document.getElementById('list');
+  L.list.forEach(function (item) {
+    var li = document.createElement('li');
+    ul.appendChild(li);
+    t = stream(li, item, t + 0.1, 0.045);
+  });
+  var c2 = t + 0.3;
+  var end = stream(document.getElementById('p2'), L.p2, c2 + 0.8, 0.048);
+  var root = document.documentElement.style;
+  root.setProperty('--c1', c1 + 's');
+  root.setProperty('--c2', c2 + 's');
+  // bullets appear with their first word
+  var bullets = [];
+  Array.prototype.forEach.call(ul.children, function (li) { bullets.push([li, words[+li.firstChild.getAttribute('data-i')]]); });
+  var spans = document.querySelectorAll('.w');
+  // The message waits in the composer; sent, the composer folds back to its one line.
+  var K = KIT;
+  document.body.insertAdjacentHTML('beforeend', K.statusBar());
+  var comp = document.querySelector('.composer'), typed = document.getElementById('typed'), ph = document.getElementById('reply');
+  var send = document.getElementById('send'), mic = document.querySelector('.composer .mic'), ttl = document.querySelector('.hdr .ttl');
+  typed.textContent = L.user;
+  comp.style.height = '400px';
+  var H0 = 10.5 + typed.getBoundingClientRect().height + 47.5;
+  K.touch(393 - 12.5 - 11 - 16, 852 - 31.5 - 10 - 16, SEND - 0.12);
+  function sm(a) { a = a < 0 ? 0 : a > 1 ? 1 : a; return a * a * (3 - 2 * a); }
+  var TITLE = c1 + 0.55;
+  window.seek = function (time) {
+    var g = K.springIn(time, SEND, { response: 0.45, damping: 1, dur: 0.7 });
+    comp.style.height = (H0 + (80 - H0) * g).toFixed(2) + 'px';
+    typed.style.opacity = (1 - sm((time - SEND) / 0.12)).toFixed(3);
+    send.style.opacity = (1 - sm((time - SEND) / 0.16)).toFixed(3);
+    ph.style.opacity = sm((time - SEND - 0.1) / 0.22).toFixed(3);
+    mic.style.opacity = sm((time - SEND - 0.06) / 0.22).toFixed(3);
+    ttl.style.opacity = sm((time - TITLE) / 0.45).toFixed(3);
+    for (var i = 0; i < spans.length; i++) {
+      var a = (time - words[i]) / 0.22;
+      spans[i].style.opacity = a <= 0 ? 0 : a >= 1 ? 1 : (a * a * (3 - 2 * a)).toFixed(3);
+    }
+    bullets.forEach(function (b) { var a = (time - b[1]) / 0.22; b[0].style.setProperty('--b', a <= 0 ? 0 : a >= 1 ? 1 : a.toFixed(3)); });
+  };
+  var D = Math.max(5, Math.min(7, Math.ceil((end + 0.25 + 0.9) * 10) / 10));
+  K.run({ duration: D, seek: window.seek });
+})();
+
+</script>
+</body>
+</html>

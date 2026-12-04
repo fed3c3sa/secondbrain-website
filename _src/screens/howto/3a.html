@@ -1,0 +1,365 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=393">
+<title>SecondBrain - How to use it 3a</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+.thread { position:absolute; left:0; right:0; top:113px; bottom:0; overflow:hidden; z-index:1; }
+#chat { top:10px; }
+.fade-top { position:absolute; left:0; right:0; top:113px; height:36px; z-index:5; pointer-events:none;
+  background: linear-gradient(to bottom, #fff 0%, rgba(255,255,255,.45) 55%, rgba(255,255,255,0) 100%); }
+.fade-bot { position:absolute; left:0; right:0; bottom:0; height:28px; z-index:5; pointer-events:none;
+  background: linear-gradient(to top, #fff 0%, rgba(255,255,255,.45) 55%, rgba(255,255,255,0) 100%); }
+.orb { z-index:8; transform-origin:50% 50%; }
+.corner-btn { z-index:10; }
+.slot { position:relative; }
+.slot > .step { position:absolute; left:0; top:0; right:0; }
+.step .step-mark svg { transform-origin:50% 50%; }
+.steps { margin-bottom:12px; }
+.answer .w { display:inline; }
+.answer { display:flex; flex-direction:column; }
+.answer p { margin:10px 0 8px; }
+.answer ul { margin:0 0 8px 8px; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; padding:2px 0; margin-bottom:10px; align-items:flex-start; }
+.chip { display:flex; align-items:center; background:#f0f0f0; border:1px solid #e2e2e2; border-radius:12px; padding:4px 10px; max-width:220px; }
+.chip-ic { width:28px; height:28px; border-radius:6px; margin-right:8px; background:#e2e2e2; display:flex; align-items:center; justify-content:center; color:#0a0a0a; flex:none; }
+.chip-name { font-size:13px; font-weight:500; color:#0a0a0a; white-space:nowrap; }
+.chip-size { font-size:11px; color:#6b6b6b; }
+.chip-x { margin-left:8px; width:22px; height:22px; border-radius:11px; background:#e2e2e2; display:flex; align-items:center; justify-content:center; color:#0a0a0a; flex:none; }
+.acb { position:absolute; left:16px; right:16px; bottom:190px; z-index:20; }
+.acb-card { background:#fff; border:1px solid #e6e6e6; border-radius:20px; padding:10px; box-shadow:0 6px 14px rgba(0,0,0,.12); }
+.acb-chips { display:flex; gap:8px; padding:6px 4px; }
+.acb-chips .chip { padding-right:4px; }
+.acb-row { display:flex; align-items:flex-end; gap:8px; margin-top:8px; }
+.acb-btn { width:40px; height:40px; border-radius:20px; display:flex; align-items:center; justify-content:center; flex:none; }
+.acb-clip { background:#f2f2f2; color:#6b6b6b; }
+.acb-send { background:#0a0a0a; color:#fff; }
+.acb-input { flex:1; min-height:40px; border-radius:18px; background:#f2f2f2; padding:10px 14px; font-size:16px; line-height:20px; color:#0a0a0a; }
+.note-card { will-change: transform, opacity; }
+</style>
+</head>
+<body>
+<div class="screen" id="screen"></div>
+<script src="../kit/kit.js"></script>
+<script>
+var DATA = {
+ "en": {
+  "kind": "voice",
+  "secs": 31,
+  "opening": "Listening to your message",
+  "fold": "6 steps",
+  "wps": 30,
+  "steps": [
+   {
+    "text": "Saving the note “Tasting Evening Checklist”",
+    "chev": true
+   },
+   {
+    "text": "Adding “Dentist appointment” to your calendar",
+    "chev": true
+   },
+   {
+    "text": "Adding “Call with accountant (VAT)” to your calendar",
+    "chev": true
+   },
+   {
+    "text": "Adding “Tasting evening” to your calendar",
+    "chev": true
+   },
+   {
+    "text": "Setting the reminder “Order wine glasses”",
+    "chev": true
+   },
+   {
+    "text": "Setting the reminder “Buy mom’s birthday present”",
+    "chev": true
+   }
+  ],
+  "answer": [
+   {
+    "p": "I’ve organized everything for you: I’ve created the checklist note, scheduled all your appointments and the tasting evening, and set the two reminders you requested."
+   },
+   {
+    "ul": [
+     "Tasting Evening Checklist",
+     "Dentist appointment",
+     "Call with accountant (VAT)",
+     "Tasting evening",
+     "Order wine glasses",
+     "Buy mom’s birthday present"
+    ]
+   }
+  ],
+  "card": {
+   "title": "Tasting Evening Checklist",
+   "preview": "Checklist and details for the tasting evening on Thursday at the shop: glasses, wines, menu and invitations."
+  },
+  "stepGap": 0.2,
+  "firstStep": 0.45,
+  "foldDelay": 0.42,
+  "scroll": 64,
+  "scrollAt": "fold"
+ },
+ "it": {
+  "kind": "voice",
+  "secs": 33,
+  "opening": "Ascolto il tuo messaggio",
+  "fold": "5 passaggi",
+  "wps": 28,
+  "steps": [
+   {
+    "text": "Aggiungo «Dentista» al calendario",
+    "chev": true
+   },
+   {
+    "text": "Aggiungo «Chiamata con commercialista per IVA» al calendario",
+    "chev": true
+   },
+   {
+    "text": "Aggiungo «Degustazione in negozio» al calendario",
+    "chev": true
+   },
+   {
+    "text": "Imposto il promemoria «Ordinare i calici»",
+    "chev": true
+   },
+   {
+    "text": "Imposto il promemoria «Comprare regalo di compleanno per la mamma»",
+    "chev": true
+   }
+  ],
+  "answer": [
+   {
+    "p": "Ho aggiunto i tre appuntamenti al tuo calendario e impostato i promemoria per i calici e per il regalo della mamma."
+   },
+   {
+    "lines": [
+     "Dentista",
+     "Chiamata con commercialista per IVA",
+     "Degustazione in negozio",
+     "Ordinare i calici",
+     "Comprare regalo di compleanno per la mamma"
+    ]
+   }
+  ],
+  "card": null,
+  "stepGap": 0.22,
+  "firstStep": 0.45,
+  "foldDelay": 0.42
+ }
+};
+
+(function () {
+  'use strict';
+  var K = KIT, L = K.lang, C = DATA[L];
+  var screen = document.getElementById('screen');
+  var IS_FILE = C.kind === 'file';
+  var html = K.statusBar() + K.drawerButton() + K.trashButton({ dim: true }) + K.cornerButtons() + K.tabBar('record');
+  html += '<div class="thread"><div class="chat" id="chat"></div></div><div class="fade-top"></div><div class="fade-bot"></div>';
+  screen.innerHTML = html;
+  var chat = document.getElementById('chat');
+
+  // ---------------------------------------------------------------- the thread
+  var userHTML;
+  if (IS_FILE) {
+    userHTML = '<div class="msg-user">' + K.chat.label() + '<div class="chips"><div class="chip"><div class="chip-ic">' +
+      K.icon('file-text', { size: 16, stroke: 2, color: '#0a0a0a' }) + '</div><div><div class="chip-name">' + K.esc(C.file.name) +
+      '</div><div class="chip-size">' + K.esc(C.file.size) + '</div></div></div></div><div class="msg-text">' + K.esc(C.text) + '</div></div>';
+  } else {
+    userHTML = K.chat.voice(C.secs, { play: true });
+  }
+  var steps = C.steps;
+  var stepsHTML = '<div class="steps" id="steps">';
+  // Slot 0 holds the opening line, the first step and (several steps) the folded row.
+  stepsHTML += '<div class="slot" data-i="0">' + K.chat.step(C.opening) + K.chat.step(steps[0].text, { chevron: steps[0].chev }) +
+    (C.fold ? K.chat.step(C.fold, { chevron: true }) : '') + '</div>';
+  for (var i = 1; i < steps.length; i++) stepsHTML += '<div class="slot" data-i="' + i + '">' + K.chat.step(steps[i].text, { chevron: steps[i].chev }) + '</div>';
+  stepsHTML += '</div>';
+  var ans = '<div class="answer" id="answer">';
+  C.answer.forEach(function (b) {
+    if (b.p) ans += '<p>' + K.esc(b.p) + '</p>';
+    if (b.link) ans += '<p><a class="link">' + K.esc(b.link) + '</a></p>';
+    if (b.ul) ans += '<ul>' + b.ul.map(function (x) { return '<li><a class="link">' + K.esc(x) + '</a></li>'; }).join('') + '</ul>';
+    if (b.lines) ans += '<p>' + b.lines.map(function (x) { return '<a class="link">' + K.esc(x) + '</a>'; }).join('<br>') + '</p>';
+  });
+  ans += '</div>';
+  var cardHTML = C.card ? K.chat.noteCard(C.card) : '';
+  chat.innerHTML = userHTML + '<div class="asst">' + stepsHTML + ans + cardHTML + '</div>';
+  var umsg = chat.querySelector('.msg-user');
+  var card = chat.querySelector('.note-card');
+
+  // Step rows: measure, then drive heights and opacity from seek().
+  var slots = Array.prototype.slice.call(chat.querySelectorAll('.slot'));
+  var slot0 = slots[0].querySelectorAll('.step');
+  var rowOpen = slot0[0], rowFirst = slot0[1], rowFold = slot0[2] || null;
+  var rows = [rowFirst].concat(slots.slice(1).map(function (s) { return s.querySelector('.step'); }));
+  function h(el) { return el ? el.getBoundingClientRect().height : 0; }
+  var hOpen = h(rowOpen), hRows = rows.map(h), hFold = h(rowFold);
+  function mark(el) { return el.querySelector('.step-mark svg'); }
+
+  // Words: each word keeps its trailing space, so an underlined link shows only what has been written.
+  var words = [];
+  (function walk(node) {
+    Array.prototype.slice.call(node.childNodes).forEach(function (k) {
+      if (k.nodeType === 3) {
+        var parts = k.nodeValue.match(/\S+\s*|\s+/g) || [], frag = document.createDocumentFragment();
+        parts.forEach(function (p) {
+          if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
+          var sp = document.createElement('span'); sp.className = 'w'; sp.textContent = p; frag.appendChild(sp); words.push(sp);
+        });
+        node.replaceChild(frag, k);
+      } else if (k.nodeType === 1 && k.tagName !== 'BR') walk(k);
+    });
+  })(document.getElementById('answer'));
+  var lis = Array.prototype.slice.call(document.querySelectorAll('#answer li')).map(function (li) { return { li: li, at: words.indexOf(li.querySelector('.w')) }; });
+
+  // ---------------------------------------------------------------- orbs
+  var BIG = 244, BX = 196.5, BY = 457.5, SMALL = 140, SY = 852 - 90 - SMALL / 2;
+  var big = K.orb({ size: BIG, sub: K.t('chat:tapToRecord') });
+  big.el.style.left = (BX - BIG / 2) + 'px'; big.el.style.top = (BY - BIG / 2) + 'px';
+  var small = K.orb({ size: SMALL, glass: true });
+  small.el.style.left = (BX - SMALL / 2) + 'px'; small.el.style.top = (SY - SMALL / 2) + 'px';
+  screen.appendChild(big.el); screen.appendChild(small.el);
+  var bigSub = big.el.querySelector('.orb-sub');
+  var trashDim = screen.querySelector('.trash-btn .dim');
+  var clipBtn = screen.querySelector('.clip-btn');
+
+  // ---------------------------------------------------------------- composer (shared file)
+  var acb = null;
+  if (IS_FILE) {
+    acb = document.createElement('div');
+    acb.className = 'acb';
+    acb.innerHTML = '<div class="acb-card"><div class="acb-chips"><div class="chip"><div class="chip-ic">' +
+      K.icon('file-text', { size: 16, stroke: 2, color: '#0a0a0a' }) + '</div><div><div class="chip-name">' + K.esc(C.file.name) +
+      '</div><div class="chip-size">' + K.esc(C.file.size) + '</div></div><div class="chip-x">' + K.icon('x', { size: 14, stroke: 2, color: '#0a0a0a' }) +
+      '</div></div></div><div class="acb-row"><div class="acb-btn acb-clip">' + K.icon('paperclip', { size: 18, stroke: 2 }) +
+      '</div><div class="acb-input">' + K.esc(C.text) + '</div><div class="acb-btn acb-send">' + K.icon('arrow-up', { size: 20, stroke: 2.4 }) + '</div></div></div>';
+    screen.appendChild(acb);
+  }
+
+  // ---------------------------------------------------------------- timeline
+  var T = {};
+  T.tap = IS_FILE ? 0.42 : null;
+  T.land = IS_FILE ? 0.62 : 0.4;
+  T.open = T.land + 0.62;
+  T.steps = [];
+  var gap = steps.length > 1 ? (C.stepGap || 0.3) : 0;
+  for (var s = 0; s < steps.length; s++) T.steps.push(T.open + (C.firstStep || 0.6) + s * gap);
+  var lastStep = T.steps[T.steps.length - 1];
+  T.fold = C.fold ? lastStep + (C.foldDelay || 0.55) : null;
+  T.answer = (T.fold ? T.fold + 0.3 : lastStep + 0.55);
+  var WPS = C.wps || 22;
+  // Word times: a short breath between blocks.
+  var wt = [], tt = T.answer, prevBlock = null;
+  words.forEach(function (w) {
+    var blk = w.closest('p, li');
+    if (prevBlock && blk !== prevBlock) tt += (blk.tagName === 'LI' && prevBlock.tagName === 'LI') ? 0.05 : 0.14;
+    prevBlock = blk;
+    wt.push(tt);
+    tt += 1 / WPS;
+  });
+  T.answerEnd = tt;
+  T.card = card ? T.answerEnd + 0.2 : null;
+  var settle = (card ? T.card + 0.6 : T.answerEnd + 0.25);
+  var D = Math.max(5, Math.min(7, Math.ceil((settle + 0.85) * 10) / 10));
+  var STILL = D - 0.8;
+  if (IS_FILE) K.touch(372 - 16 - 10 - 20 + 0.5, 852 - 190 - 10 - 20, T.tap);
+
+  function sm(x) { x = K.clamp(x); return x * x * (3 - 2 * x); }
+  function fade(t, a, d) { return sm((t - a) / d); }
+  function spin(el, t, a, b) {
+    var sv = mark(el);
+    if (!sv) return;
+    var ang = 0;
+    if (t >= a) {
+      var run = Math.min(t, b) - a;
+      ang = run / 2.8 * 360;
+      if (t > b) { var target = Math.ceil(ang / 360) * 360; ang = ang + (target - ang) * K.ease.outCubic(K.clamp((t - b) / 0.5)); }
+    }
+    sv.style.transform = 'perspective(90px) rotateY(' + ang.toFixed(2) + 'deg)';
+  }
+
+  function seek(t) {
+    // Orb: the idle hero shrinks to its place over the tab bar as the message lands.
+    var p = K.springIn(t, T.land, { response: 0.62, damping: 1, dur: 0.95 });
+    var x = K.lerp(BY, SY, p), sc = K.lerp(1, SMALL / BIG, p);
+    big.el.style.transform = 'translateY(' + (x - BY).toFixed(2) + 'px) scale(' + sc.toFixed(4) + ')';
+    small.el.style.transform = 'translateY(' + (x - SY).toFixed(2) + 'px) scale(' + (sc * BIG / SMALL).toFixed(4) + ')';
+    var cross = sm((p - 0.05) / 0.5);
+    big.el.style.opacity = (1 - cross).toFixed(3);
+    small.el.style.opacity = cross.toFixed(3);
+    if (bigSub) bigSub.style.opacity = (1 - fade(t, T.land - 0.05, 0.25)).toFixed(3);
+    var clock = 1.2 + K.glide(t, STILL, 1.6);
+    // the thinking wobble has settled by the time the screen holds still
+    var think = fade(t, T.land + 0.2, 0.5) * (1 - fade(t, Math.min(T.answerEnd - 0.2, STILL - 0.8), 0.8));
+    var wob = K.orbWobble(0.5 * think);
+    big.set(clock, wob, 1 + 0.03 * (1 - Math.cos(2 * Math.PI * K.clamp(t / 3.8))) / 2 * (1 - p));
+    small.set(clock, wob);
+    if (trashDim) trashDim.style.opacity = (0.4 + 0.6 * fade(t, T.land, 0.3)).toFixed(3);
+
+    // Composer: sent, it leaves; the paperclip goes back to rest.
+    if (acb) {
+      var g = fade(t, T.land - 0.12, 0.26);
+      acb.style.opacity = (1 - g).toFixed(3);
+      acb.style.transform = 'translateY(' + (10 * g).toFixed(2) + 'px) scale(' + (1 - 0.02 * g).toFixed(4) + ')';
+      var a = 1 - g;
+      clipBtn.style.background = 'rgba(0,0,0,' + (0.04 + 0.06 * a).toFixed(3) + ')';
+      clipBtn.style.color = a > 0.5 ? '#0a0a0a' : '#646464';
+    }
+
+    // The user's message lands (listItemEnter: 12 px up, critically damped).
+    var u = K.springIn(t, T.land, { response: 0.42, damping: 1, dur: 0.6 });
+    umsg.style.opacity = fade(t, T.land, 0.3).toFixed(3);
+    umsg.style.transform = 'translateY(' + (12 * (1 - u)).toFixed(2) + 'px)';
+
+    // Steps.
+    var fold = T.fold != null && t >= T.fold + 0.3;
+    // the live step row goes out before the folded row comes in (no two lines on top of each other)
+    var foldOut = T.fold != null ? fade(t, T.fold, 0.14) : 0, foldP = T.fold != null ? fade(t, T.fold + 0.14, 0.22) : 0;
+    var first = t >= T.steps[0];
+    rowOpen.style.opacity = (fade(t, T.open, 0.2) * (1 - fade(t, T.steps[0] - 0.06, 0.12))).toFixed(3);
+    spin(rowOpen, t, T.open, 1e9);
+    var answering = t >= T.answer;
+    rows.forEach(function (r, i) {
+      var a = T.steps[i];
+      var o = fade(t, a, 0.2);
+      if (i > 0) o *= 1 - fade(t, T.fold != null ? T.fold + (rows.length - 1 - i) * 0.025 : 1e9, 0.16);
+      else if (T.fold != null) o *= 1 - foldOut;
+      r.style.opacity = o.toFixed(3);
+      var end = (i < rows.length - 1) ? T.steps[i + 1] : (T.fold != null ? T.fold : T.answer);
+      spin(r, t, a, end);
+      if (i > 0) slots[i].style.height = (t >= a && !fold ? hRows[i] : 0) + 'px';
+    });
+    if (rowFold) { rowFold.style.opacity = foldP.toFixed(3); }
+    slots[0].style.height = (t < T.open ? 0 : !first ? hOpen : fold ? hFold : hRows[0]) + 'px';
+    document.getElementById('steps').style.visibility = t < T.open ? 'hidden' : 'visible';
+
+    // The reply, written word by word.
+    for (var w = 0; w < words.length; w++) {
+      var v = fade(t, wt[w], 0.16);
+      words[w].style.opacity = v >= 1 ? '' : v.toFixed(3);
+    }
+    lis.forEach(function (m) { m.li.style.setProperty('--mk', fade(t, wt[m.at], 0.16).toFixed(3)); });
+
+    // Long answers: the list follows the end of the conversation above the orb.
+    if (C.scroll) {
+      // with a fold, the thread makes room for the answer as the steps fold (less text moves than under the card)
+      var sc2 = (C.scrollAt === 'fold' && T.fold != null) ? K.springIn(t, T.fold + 0.2, { response: 0.6, damping: 1, dur: 0.95 }) : K.springIn(t, T.card - 0.05, { response: 0.36, damping: 1, dur: 0.55 });
+      chat.style.transform = 'translateY(' + (-C.scroll * sc2).toFixed(2) + 'px)';
+    }
+    // The note card slides in.
+    if (card) {
+      var c = K.springIn(t, T.card, { response: 0.5, damping: 1, dur: 0.75 });
+      card.style.opacity = fade(t, T.card, 0.35).toFixed(3);
+      card.style.transform = 'translateY(' + (14 * (1 - c)).toFixed(2) + 'px)';
+    }
+  }
+
+  K.run({ duration: D, seek: seek });
+})();
+
+</script>
+</body>
+</html>

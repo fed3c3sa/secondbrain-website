@@ -497,6 +497,10 @@
       .bar-links .nav-icon { display: none; }
     }
     /* funnel:end */
+    /* 3D · /assets/3d/stage.js draws a phone over every [data-3d] picture; a picture fades once its phone is drawn */
+    img[data-3d] { transition: opacity .45s ease; }
+    img[data-3d-live] { opacity: 0; }
+    @media print { .stage3d { display: none !important; } img[data-3d-live] { opacity: 1 !important; } }
   </style>
 </head>
 <body>
@@ -596,9 +600,9 @@
 
 <h2 id="two-minute-workflow">A two-minute workflow with SecondBrain</h2>
 <div class="shots">
-  <figure><img src="/assets/shot-record-720.webp" width="720" height="1558" alt="SecondBrain record screen with a single tap to record button" loading="lazy" decoding="async" /><figcaption>Tap and talk.</figcaption></figure>
-  <figure><img src="/assets/shot-recording-720.webp" width="720" height="1558" alt="SecondBrain recording a voice note, 21 seconds of a two minute limit" loading="lazy" decoding="async" /><figcaption>Up to two minutes per recording.</figcaption></figure>
-  <figure><img src="/assets/shot-calendar-720.webp" width="720" height="1558" alt="SecondBrain calendar with a reminder created from a voice note" loading="lazy" decoding="async" /><figcaption>Dates become events and reminders.</figcaption></figure>
+  <figure><img data-3d="phone" data-pose="left" data-src="/assets/3d/screens/record-en" src="/assets/shot-record-720.webp" width="720" height="1558" alt="SecondBrain record screen with a single tap to record button" loading="lazy" decoding="async" /><figcaption>Tap and talk.</figcaption></figure>
+  <figure><img data-3d="phone" data-src="/assets/3d/screens/recording-en" data-card="/assets/3d/screens/card-recording-en.webp" data-card-rect="-29.25 97.5 451.5 155" data-card-at="5" src="/assets/shot-recording-720.webp" width="720" height="1558" alt="SecondBrain recording a voice note, 21 seconds of a two minute limit" loading="lazy" decoding="async" /><figcaption>Up to two minutes per recording.</figcaption></figure>
+  <figure><img data-3d="phone" data-pose="right" data-src="/assets/3d/screens/calendar-en" data-card="/assets/3d/screens/card-calendar-en.webp" data-card-rect="-29.25 569.75 451.5 81.5" data-card-at="2.4" src="/assets/shot-calendar-720.webp" width="720" height="1558" alt="SecondBrain calendar with a reminder created from a voice note" loading="lazy" decoding="async" /><figcaption>Dates become events and reminders.</figcaption></figure>
 </div>
 <p><a href="/">SecondBrain</a> was built for memos like that one. The routine:</p>
 <ol>
@@ -731,6 +735,18 @@
 </script>
 <script>
   if (/Android/i.test(navigator.userAgent)) document.querySelectorAll('a[data-play]').forEach(a => { a.href = a.dataset.play; });
+</script>
+<!-- 3D phones for the screenshots: the stage loads once the page is idle, never on Save-Data; without WebGL 2 the pictures stay -->
+<script>
+  (function () {
+    if (!document.querySelector('[data-3d]')) return;
+    if (!('WebGL2RenderingContext' in window)) return;
+    if (navigator.connection && navigator.connection.saveData) return;
+    if (navigator.deviceMemory && navigator.deviceMemory < 2) return;
+    var go = function () { import('/assets/3d/stage.js?v=1').catch(function () {}); };
+    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2500 });
+    else setTimeout(go, 900);
+  })();
 </script>
 </body>
 </html>

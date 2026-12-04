@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=393">
+<title>SecondBrain - Record</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* The idle assistant: empty chat, the big VoiceOrb with its "tap to record" subtext.
+     Layout follows assets/shot-record.png (flat 50 px header circles, Lucide chrome icons). */
+  .ripple { fill: none; stroke: #0a0a0a; stroke-width: 1.4; opacity: 0; }
+</style>
+</head>
+<body>
+<div class="screen" id="screen"></div>
+<script src="../kit/kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = KIT;
+  var screen = document.getElementById('screen');
+  screen.innerHTML =
+    K.statusBar() +
+    K.drawerButton({ set: 'lucide', variant: 'flat', size: 50, top: 70 }) +
+    K.trashButton({ set: 'lucide', variant: 'flat', size: 50, top: 70, dim: true, style: 'opacity:0.62' }) +
+    K.cornerButtons() +
+    K.tabBar('record', { set: 'lucide' });
+
+  // AssistantScreen empty state: orbBig = min(round(width * 0.62), 252) = 244.
+  var SIZE = 244, CX = 196.5, CY = 457.5;
+  var orb = K.orb({ size: SIZE, sub: K.t('chat:tapToRecord') });
+  orb.el.style.left = (CX - SIZE / 2) + 'px';
+  orb.el.style.top = (CY - SIZE / 2) + 'px';
+  screen.appendChild(orb.el);
+  var ripple = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  ripple.setAttribute('class', 'ripple');
+  orb.svg.insertBefore(ripple, orb.line);
+
+  // The finger lands on the orb.
+  var TAP = 4.1;
+  K.touch(CX, CY, TAP);
+
+  var D = 6, STILL = 5.2;
+  // Clock frozen at 1.41 at the end: the outline of shot-record.png (fitted, 0.9 px rms).
+  var C_END = 1.41, WOB = K.orbWobble(0);
+  function clock(t) { return C_END + K.glide(t, STILL, 1.6) - K.glide(D, STILL, 1.6); }
+
+  function seek(t) {
+    var c = clock(t);
+    // One slow breath (3.8 s) while idle.
+    var breath = 0.03 * (1 - Math.cos(2 * Math.PI * K.clamp(t / 3.8))) / 2;
+    orb.set(c, WOB, 1 + breath);
+    // VoiceOrb press: quick dip to 0.94, soft release.
+    var press = K.springIn(t, TAP, { response: 0.2, damping: 1 }) - K.springIn(t, TAP + 0.18, { response: 0.5, damping: 0.9, dur: 0.85 });
+    orb.el.style.transform = 'scale(' + (1 - 0.06 * press).toFixed(4) + ')';
+    // A ring leaves the outline and fades.
+    var p = K.prog(t, TAP + 0.05, 0.95, K.ease.outCubic);
+    if (p > 0 && p < 1) {
+      ripple.setAttribute('d', K.blobPath(SIZE / 2, SIZE / 2, SIZE * 0.3 * (1 + 0.34 * p), WOB, c));
+      ripple.style.opacity = (0.3 * (1 - p)).toFixed(3);
+    } else {
+      ripple.style.opacity = '0';
+    }
+  }
+
+  K.run({ duration: D, seek: seek });
+})();
+</script>
+</body>
+</html>

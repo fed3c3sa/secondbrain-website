@@ -1,0 +1,15 @@
+{
+  "name": "secondbrain-site-src",
+  "private": true,
+  "description": "Sources that build files in /assets: the 3D stage (assets/3d/stage.js) and the recorded app screens (assets/3d/screens/). Jekyll skips folders that start with _, so none of this is published.",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild 3d/stage.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=../assets/3d/stage.js",
+    "record": "node screens/record.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.65.1",
+    "three": "0.187.0"
+  }
+}

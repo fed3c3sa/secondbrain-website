@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=393, initial-scale=1">
+<title>How to 3b: in Apple Calendar</title>
+<!-- How to use it, step 3b: "In Apple Calendar". The appointments SecondBrain created, in the iPhone
+     Calendar app's list view (iOS 26: Liquid Glass bars, a colour bar per event, reminders as rings).
+     Drawn from the reference screenshot; no logos. Page contract: ../README.md. 393 x 852, ?lang=en|it. -->
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{width:393px;height:852px;overflow:hidden;position:relative;background:#fff;color:#0a0a0a;
+  font-family:system-ui,-apple-system,"SF Pro Text",sans-serif;-webkit-font-smoothing:antialiased;
+  -webkit-user-select:none;user-select:none;cursor:default}
+.ic{display:block;flex:none}
+
+.list{position:absolute;inset:0}
+.hd{position:absolute;left:16px;font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.2px;white-space:nowrap;color:#000}
+.hd.today{color:#e8383d}
+.sep{position:absolute;left:12px;right:12px;height:.5px;background:#cfcfd4;transform-origin:0 50%}
+.it{position:absolute;left:0;right:0}
+.bar{position:absolute;left:20px;width:4px;border-radius:2px;background:#6264e8;transform-origin:50% 0}
+.ttl{position:absolute;font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.25px;white-space:nowrap;color:#000}
+.tm{position:absolute;right:19px;font-size:15px;line-height:20px;text-align:right;white-space:nowrap;color:#000;letter-spacing:-.1px}
+.tm.end{color:#8a8a8e}
+.tm small{font-size:11.6px;letter-spacing:.1px;margin-left:.5px}
+.ico{position:absolute;left:19.5px}
+.glass{position:absolute;background:#fff;border-radius:999px;box-shadow:0 3px 18px rgba(0,0,0,.075),0 0 0 .5px rgba(0,0,0,.035)}
+.back{left:10px;top:60px;width:140px;height:48px}
+.back .chev{position:absolute;left:23px;top:13.5px}
+.back span{position:absolute;left:41px;top:13px;font-size:17px;line-height:22px;letter-spacing:-.3px;color:#000}
+.acts{right:10px;top:60px;width:174px;height:48px}
+.acts svg{position:absolute}
+.topfade{position:absolute;left:0;right:0;top:0;height:126px;background:linear-gradient(#fff 0,#fff 52%,rgba(255,255,255,.85) 75%,rgba(255,255,255,0));z-index:20;pointer-events:none}
+.botfade{position:absolute;left:0;right:0;bottom:0;height:86px;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.6) 40%,rgba(255,255,255,.88) 72%,#fff);z-index:20;pointer-events:none}
+.chrome{z-index:30}
+.todaybtn{left:18px;bottom:24px;width:86px;height:54px}
+.todaybtn span{position:absolute;left:0;right:0;top:16px;text-align:center;font-size:17px;line-height:22px;letter-spacing:-.3px;color:#000}
+.views{right:13px;bottom:24px;width:138px;height:54px}
+.views svg{position:absolute}
+.hd,.it,.sep{top:0;will-change:transform,opacity}
+.hd{top:0}
+</style>
+</head>
+<body>
+
+<div class="list" id="list"></div>
+<div class="topfade"></div>
+<div class="botfade"></div>
+<div class="glass back chrome"><span class="chev"><svg width="13" height="21" viewBox="0 0 13 21"><path d="M10.5 2 2.5 10.5l8 8.5" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="back"></span></div>
+<div class="glass acts chrome">
+  <span style="position:absolute;left:21.5px;top:14px"><svg width="25" height="20" viewBox="0 0 25 20"><g fill="#000"><circle cx="2.2" cy="3" r="1.9"/><circle cx="2.2" cy="10" r="1.9"/><circle cx="2.2" cy="17" r="1.9"/></g><g stroke="#000" stroke-width="2.1" stroke-linecap="round"><path d="M8 3h15M8 10h15M8 17h15"/></g></svg></span>
+  <span style="position:absolute;left:79.5px;top:12.5px"><svg width="23" height="23" viewBox="0 0 23 23"><circle cx="9.6" cy="9.6" r="7.6" fill="none" stroke="#000" stroke-width="2.3"/><path d="m15.2 15.2 5.8 5.8" stroke="#000" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+  <span style="position:absolute;left:136px;top:13px"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M11 1.5v19M1.5 11h19" stroke="#000" stroke-width="2.2" stroke-linecap="round"/></svg></span>
+</div>
+<div class="glass todaybtn chrome"><span id="todaybtn"></span></div>
+<div class="glass views chrome">
+  <span style="position:absolute;left:26px;top:16.5px"><svg width="22" height="21" viewBox="0 0 22 21"><rect x="1" y="1" width="20" height="19" rx="3.6" fill="none" stroke="#000" stroke-width="1.9"/><path d="M1 4.6a3.6 3.6 0 0 1 3.6-3.6h12.8A3.6 3.6 0 0 1 21 4.6V6.4H1z" fill="#000"/><g fill="#000"><circle cx="9" cy="10" r="1.2"/><circle cx="12.5" cy="10" r="1.2"/><circle cx="16" cy="10" r="1.2"/><circle cx="5.5" cy="13.5" r="1.2"/><circle cx="9" cy="13.5" r="1.2"/><circle cx="12.5" cy="13.5" r="1.2"/><circle cx="16" cy="13.5" r="1.2"/><circle cx="5.5" cy="17" r="1.2"/><circle cx="9" cy="17" r="1.2"/><circle cx="12.5" cy="17" r="1.2"/></g></svg></span>
+  <span style="position:absolute;left:89px;top:16.5px"><svg width="27" height="21" viewBox="0 0 27 21"><path d="M6.4 1.5h14.2a2.6 2.6 0 0 1 2.4 1.6l2.6 7.2V16.6a3 3 0 0 1-3 3H4.4a3 3 0 0 1-3-3v-6.3L4 3.1a2.6 2.6 0 0 1 2.4-1.6Z" fill="none" stroke="#000" stroke-width="2.1" stroke-linejoin="round"/><path d="M1.6 10.3h6.2a.9.9 0 0 1 .9.8 4.8 4.8 0 0 0 9.6 0 .9.9 0 0 1 .9-.8h6.2" fill="none" stroke="#000" stroke-width="2.1" stroke-linejoin="round"/></svg></span>
+</div>
+<script src="../kit/kit.js"></script>
+<script>
+var DATA = {
+ "en": {
+  "back": "November",
+  "today": "Today",
+  "first": 139,
+  "sections": [
+   {
+    "day": "Monday – Nov 9",
+    "pinned": true,
+    "items": [
+     {
+      "kind": "event",
+      "title": "Dentist appointment",
+      "start": [
+       "4:30",
+       "PM"
+      ],
+      "end": [
+       "5:30",
+       "PM"
+      ],
+      "n": true,
+      "at": 0.6
+     }
+    ],
+    "n": false
+   },
+   {
+    "day": "Tuesday – Nov 10",
+    "items": [
+     {
+      "kind": "event",
+      "title": "Yoga",
+      "start": [
+       "7:30",
+       "PM"
+      ],
+      "end": [
+       "8:30",
+       "PM"
+      ],
+      "n": false
+     }
+    ],
+    "n": false
+   },
+   {
+    "day": "Wednesday – Nov 11",
+    "items": [
+     {
+      "kind": "holiday",
+      "title": "Veterans Day",
+      "start": [
+       "all-day",
+       ""
+      ],
+      "end": null,
+      "n": false
+     },
+     {
+      "kind": "reminder",
+      "title": "Order coffee beans",
+      "start": [
+       "9:00",
+       "AM"
+      ],
+      "end": null,
+      "n": false
+     },
+     {
+      "kind": "event",
+      "title": "Call with accountant (VAT)",
+      "start": [
+       "10:00",
+       "AM"
+      ],
+      "end": [
+       "11:00",
+       "AM"
+      ],
+      "n": true,
+      "at": 1.6
+     }
+    ],
+    "n": false
+   },
+   {
+    "day": "Thursday – Nov 12",
+    "items": [
+     {
+      "kind": "event",
+      "title": "Tasting evening",
+      "start": [
+       "7:00",
+       "PM"
+      ],
+      "end": [
+       "8:00",
+       "PM"
+      ],
+      "n": true,
+      "at": 2.6
+     }
+    ],
+    "n": true,
+    "at": 2.6
+   },
+   {
+    "day": "Friday – Nov 13",
+    "items": [
+     {
+      "kind": "event",
+      "title": "Bread delivery from Forno Bianchi",
+      "start": [
+       "7:00",
+       "AM"
+      ],
+      "end": [
+       "7:30",
+       "AM"
+      ],
+      "n": false
+     }
+    ],
+    "n": false
+   },
+   {
+    "day": "Monday – Nov 16",
+    "items": [
+     {
+      "kind": "event",
+      "title": "Haircut",
+      "start": [
+       "12:30",
+       "PM"
+      ],
+      "end": [
+       "1:30",
+       "PM"
+      ],
+      "n": false
+     }
+    ],
+    "n": false
+   }
+  ]
+ },
+ "it": {
+  "back": "Novembre",
+  "today": "Oggi",
+  "first": 137,
+  "sections": [
+   {
+    "day": "Venerdì - 6 nov",
+    "pinned": true,
+    "today": true,
+    "items": [],
+    "n": false
+   },
+   {
+    "day": "Sabato - 7 nov",
+    "items": [
+     {
+      "kind": "reminder",
+      "title": "Ordinare i calici",
+      "start": [
+       "09:00",
+       ""
+      ],
+      "end": null,
+      "n": true,
+      "at": 0.6
+     }
+    ],
+    "n": true,
+    "at": 0.6
+   },
+   {
+    "day": "Lunedì - 9 nov",
+    "items": [
+     {
+      "kind": "event",
+      "title": "Dentista",
+      "start": [
+       "16:30",
+       ""
+      ],
+      "end": [
+       "17:30",
+       ""
+      ],
+      "n": true,
+      "at": 1.4
+     }
+    ],
+    "n": true,
+    "at": 1.4
+   },
+   {
+    "day": "Martedì - 10 nov",
+    "items": [
+     {
+      "kind": "event",
+      "title": "Yoga",
+      "start": [
+       "19:30",
+       ""
+      ],
+      "end": [
+       "20:30",
+       ""
+      ],
+      "n": false
+     }
+    ],
+    "n": false
+   },
+   {
+    "day": "Mercoledì - 11 nov",
+    "items": [
+     {
+      "kind": "reminder",
+      "title": "Ordinare il caffè",
+      "start": [
+       "09:00",
+       ""
+      ],
+      "end": null,
+      "n": false
+     },
+     {
+      "kind": "event",
+      "title": "Chiamata con commercialista per IVA",
+      "start": [
+       "10:00",
+       ""
+      ],
+      "end": [
+       "11:00",
+       ""
+      ],
+      "n": true,
+      "at": 2.2
+     }
+    ],
+    "n": false
+   },
+   {
+    "day": "Giovedì - 12 nov",
+    "items": [
+     {
+      "kind": "event",
+      "title": "Degustazione in negozio",
+      "start": [
+       "19:00",
+       ""
+      ],
+      "end": [
+       "20:00",
+       ""
+      ],
+      "n": true,
+      "at": 3
+     }
+    ],
+    "n": true,
+    "at": 3
+   },
+   {
+    "day": "Venerdì - 13 nov",
+    "items": [
+     {
+      "kind": "event",
+      "title": "Consegna del pane dal Forno Bianchi",
+      "start": [
+       "07:00",
+       ""
+      ],
+      "end": [
+       "07:30",
+       ""
+      ],
+      "n": false
+     }
+    ],
+    "n": false
+   }
+  ]
+ }
+};
+var SVG = {"star":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\"><circle cx=\"10\" cy=\"10\" r=\"9.75\" fill=\"#c03ad8\"/><path d=\"m10 4.6 1.6 3.55 3.86.4-2.9 2.6.83 3.8L10 13l-3.39 1.95.83-3.8-2.9-2.6 3.86-.4Z\" fill=\"#fff\"/></svg>","ring":"<svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\"><circle class=\"ring\" cx=\"10\" cy=\"10\" r=\"8.75\" fill=\"none\" stroke=\"#0a74e6\" stroke-width=\"2.1\" pathLength=\"100\" stroke-dasharray=\"100\" transform=\"rotate(-90 10 10)\"/></svg>"};
+
+(function () {
+  var K = KIT, L = DATA[K.lang];
+  document.getElementById('back').textContent = L.back;
+  document.getElementById('todaybtn').textContent = L.today;
+  document.body.insertAdjacentHTML('beforeend', K.statusBar());
+  // Text is placed by its baseline (SF Pro: ascent .952 em, descent .238 em).
+  function top(baseline, fs, lh) { return baseline - ((lh - 1.19 * fs) / 2 + 0.952 * fs); }
+  function time(t) { return t[0] + (t[1] ? '<small>' + t[1] + '</small>' : ''); }
+  var list = document.getElementById('list');
+  function el(cls, html, css) { var d = document.createElement('div'); d.className = cls; if (html) d.innerHTML = html; if (css) d.style.cssText = css; list.appendChild(d); return d; }
+  var last = 0;
+  var secs = L.sections.map(function (s) {
+    var S = { s: s, hd: el('hd' + (s.today ? ' today' : ''), K.esc(s.day), 'top:' + top(0, 17, 22).toFixed(2) + 'px'), sep: s.pinned ? null : el('sep'), items: [] };
+    s.items.forEach(function (it, k) {
+      var sep = k > 0 ? el('sep') : null, node;
+      if (it.kind === 'event') {
+        node = el('it', '<i class="bar" style="top:11.5px;height:38.5px"></i><div class="ttl" style="left:31px;top:' + top(26, 17, 22).toFixed(2) + 'px">' + K.esc(it.title) + '</div>' +
+          '<div class="tm" style="top:' + top(26, 15, 20).toFixed(2) + 'px">' + time(it.start) + '</div><div class="tm end" style="top:' + top(47, 15, 20).toFixed(2) + 'px">' + time(it.end) + '</div>');
+      } else {
+        node = el('it', '<span class="ico" style="top:11.5px">' + (it.kind === 'holiday' ? SVG.star : SVG.ring) + '</span><div class="ttl" style="left:47px;top:' + top(28.5, 17, 22).toFixed(2) + 'px">' + K.esc(it.title) +
+          '</div><div class="tm" style="top:' + top(28.5, 15, 20).toFixed(2) + 'px">' + time(it.start) + '</div>');
+      }
+      if (it.n) last = Math.max(last, it.at);
+      S.items.push({ it: it, el: node, sep: sep, h: it.kind === 'event' ? 62 : 44, bar: node.querySelector('.bar'), ring: node.querySelector('.ring') });
+    });
+    return S;
+  });
+  var D = Math.max(5, Math.min(7, Math.ceil((last + 0.95 + 0.85) * 10) / 10));
+
+  function sm(x) { x = K.clamp(x); return x * x * (3 - 2 * x); }
+  function H(t, at) { return K.springIn(t, at, { response: 0.55, damping: 1, dur: 0.8 }); }
+  function O(t, at) { return sm((t - at - 0.16) / 0.38); }
+  function seek(t) {
+    var y = L.first;
+    secs.forEach(function (S) {
+      var s = S.s, sp = s.n ? H(t, s.at) : 1, so = s.n ? O(t, s.at) : 1;
+      S.hd.style.transform = 'translateY(' + (y + (1 - so) * 5).toFixed(2) + 'px)';
+      S.hd.style.opacity = so.toFixed(3);
+      var top0 = s.pinned ? y + 1 : y + 12.5, Y = top0, lastKind = null, full = top0;
+      if (S.sep) { S.sep.style.transform = 'translateY(' + (Y - 0.25).toFixed(2) + 'px) scaleX(' + (0.4 + 0.6 * so).toFixed(3) + ')'; S.sep.style.opacity = so.toFixed(3); }
+      S.items.forEach(function (I) {
+        var it = I.it, ip = it.n && !s.n ? H(t, it.at) : 1, io = it.n ? (s.n ? so : O(t, it.at)) : 1;
+        if (I.sep) { I.sep.style.transform = 'translateY(' + (Y - 0.25).toFixed(2) + 'px) scaleX(' + (0.4 + 0.6 * io).toFixed(3) + ')'; I.sep.style.opacity = io.toFixed(3); }
+        I.el.style.transform = 'translateY(' + (Y + (1 - io) * 7).toFixed(2) + 'px)';
+        I.el.style.opacity = io.toFixed(3);
+        if (I.bar) I.bar.style.transform = 'scaleY(' + (it.n ? K.ease.outCubic(K.clamp((t - it.at - 0.26) / 0.45)) : 1).toFixed(3) + ')';
+        if (I.ring) I.ring.style.strokeDashoffset = (it.n ? 100 * (1 - K.ease.inOutCubic(K.clamp((t - it.at - 0.22) / 0.6))) : 0).toFixed(2);
+        Y += I.h * ip;
+        full += I.h;
+        if (ip > 0.0005) lastKind = it.kind;
+      });
+      var tailOf = function (k) { return k === 'event' ? (s.pinned ? 46 : 48.5) : 47.5; };
+      var after;
+      if (!S.items.length) after = y + 60;
+      else if (s.pinned && S.items.every(function (I) { return I.it.n; })) {
+        var f = H(t, S.items[0].it.at);
+        after = K.lerp(y + 60, full + tailOf(S.items[S.items.length - 1].it.kind), f);
+      } else after = (lastKind ? Y + tailOf(lastKind) : y + 60);
+      if (s.n) after = y + (after - y) * sp;
+      y = after;
+    });
+  }
+  K.run({ duration: D, seek: seek });
+})();
+
+</script>
+</body>
+</html>

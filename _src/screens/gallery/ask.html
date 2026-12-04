@@ -1,0 +1,138 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=393">
+<title>SecondBrain - Ask</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* The assistant answering a question: MessageList (native) with the agent step row and a
+     markdown answer at bodyScale 1.18, the compact glass orb and the corner buttons.
+     Layout follows assets/shot-ask.png (the answer scrolled to its end). */
+  .list { position: absolute; left: 0; right: 0; top: 118.5px; bottom: 0; overflow: hidden; }
+  .content { position: absolute; left: 0; right: 0; top: 0; padding: 12px 22px 0; }
+  .fade-top { position: absolute; left: 0; right: 0; top: 118.5px; height: 36px; background: linear-gradient(#fff 0, #fff 5px, rgba(255, 255, 255, 0)); z-index: 5; }
+  .answer ul { margin: 0 0 0 8px; }
+  .answer li { padding-left: 26px; margin-bottom: 4.4px; }
+  .answer li::before { left: 11px; }
+  .glass-btn { z-index: 10; }
+  .answer .day { font-size: 16px; font-weight: 700; line-height: 28px; margin: 0; }
+  .answer .intro { margin: 0 0 4px; }
+  .step .spin { transform-origin: 9px 9px; }
+  .steps { margin-bottom: 14px; position: relative; height: 28px; }
+  .steps .step { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<div class="screen" id="screen"></div>
+<script src="../kit/kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = KIT, t = K.t;
+  var screen = document.getElementById('screen');
+  var L = K.pick({
+    en: {
+      q: 'What do I have on Thursday and Friday?',
+      intro: 'Here\u2019s what\u2019s on your calendar:',
+      days: [
+        ['Thursday, July 16', [['09:30 AM \u2013 10:30 AM', 'Daily Meditation (Calendar Event)'], ['11:00 AM \u2013 12:00 PM', 'Drafting Project Proposal (Calendar Event)'],
+          ['08:30 PM \u2013 08:45 PM', 'Evening Plant Watering (Calendar Event)'], ['09:00 PM \u2013 09:15 PM', 'Garden Maintenance - Session 2 (Calendar Event)']]],
+        ['Friday, July 17', [['09:30 AM \u2013 10:30 AM', 'Daily Meditation (Calendar Event)'], ['11:00 AM \u2013 12:00 PM', 'Drafting Project Proposal (Calendar Event)'],
+          ['04:30 PM \u2013 05:30 PM', 'Log Weekly Timesheets (Calendar Event)'], ['08:30 PM \u2013 08:45 PM', 'Evening Plant Watering (Calendar Event)']]],
+      ],
+    },
+    it: {
+      q: 'Cosa ho in programma gioved\u00ec e venerd\u00ec?',
+      intro: 'Ecco cosa c\u2019\u00e8 nel tuo calendario:',
+      days: [
+        ['Gioved\u00ec 16 luglio', [['09:30 \u2013 10:30', 'Meditazione quotidiana (evento in calendario)'], ['11:00 \u2013 12:00', 'Bozza della proposta di progetto (evento in calendario)'],
+          ['20:30 \u2013 20:45', 'Annaffiatura serale delle piante (evento in calendario)'], ['21:00 \u2013 21:15', 'Cura del giardino - Sessione 2 (evento in calendario)']]],
+        ['Venerd\u00ec 17 luglio', [['09:30 \u2013 10:30', 'Meditazione quotidiana (evento in calendario)'], ['11:00 \u2013 12:00', 'Bozza della proposta di progetto (evento in calendario)'],
+          ['16:30 \u2013 17:30', 'Registra le ore della settimana (evento in calendario)'], ['20:30 \u2013 20:45', 'Annaffiatura serale delle piante (evento in calendario)']]],
+      ],
+    },
+  });
+  var answer = '<p class="intro">' + K.esc(L.intro) + '</p>' + L.days.map(function (d) {
+    return '<p class="day">' + K.esc(d[0]) + '</p><ul>' + d[1].map(function (it) {
+      return '<li><strong>' + K.esc(it[0]) + '</strong> | ' + K.esc(it[1]) + '</li>';
+    }).join('') + '</ul>';
+  }).join('');
+
+  screen.innerHTML = K.statusBar() +
+    '<div class="list"><div class="content" id="content">' +
+      K.chat.user(L.q) +
+      '<div class="steps"><div class="step" id="think"><span class="step-mark"><span class="spin" id="spin" style="display:block">' + K.brainMark(18) + '</span></span><span class="step-text">' + K.esc(t('chat:processing1')) + '</span></div>' +
+      '<div class="step" id="done"><span class="step-mark">' + K.brainMark(18) + '</span><span class="step-text">' + K.esc(t('chat:stepsCount', { count: 2 })) + '</span><span class="step-chev">' + K.icon('chevron-down', { size: 16, stroke: 2, color: '#8a8a8a' }) + '</span></div></div>' +
+      '<div class="answer" id="answer">' + answer + '</div>' +
+    '</div></div>' +
+    '<div class="fade-top"></div>' +
+    K.drawerButton({ top: 70.5 }) + K.trashButton({ top: 70.5 }) +
+    K.cornerButtons() + K.tabBar('record');
+
+  var ORB = 140, CX = 196.5, CY = 852 - 90 - ORB / 2;
+  var orb = K.orb({ size: ORB, glass: true });
+  orb.el.style.left = (CX - ORB / 2) + 'px';
+  orb.el.style.top = (CY - ORB / 2) + 'px';
+  orb.el.style.zIndex = 20;
+  screen.appendChild(orb.el);
+
+  var content = document.getElementById('content');
+  var st = K.stream(document.getElementById('answer'));
+  // Lines of the answer (content coordinates) for the auto-scroll.
+  var cTop = content.getBoundingClientRect().top;
+  var lines = [];
+  st.words.forEach(function (w, i) {
+    var r = w.getBoundingClientRect(), y = Math.round(r.top - cTop);
+    var last = lines[lines.length - 1];
+    if (!last || Math.abs(last.y - y) > 6) lines.push({ y: y, a: i, b: i, top: r.top - cTop - 4, bot: r.bottom - cTop + 4 });
+    else { last.b = i; last.bot = Math.max(last.bot, r.bottom - cTop + 4); }
+  });
+  var KEEP = 605 - 118.5;  // the stream front stays above the orb
+  var FINAL = lines[lines.length - 1].bot - KEEP;
+
+  var T_THINK = 0.3, T_ANS = 1.25, RATE = K.lang === 'it' ? 34 : 32, D = 6.5;
+  var T_END = T_ANS + st.count / RATE, STILL = Math.min(D - 0.8, T_END + 0.6);
+  function front(n) { // reveal front (bottom of the line being written), continuous
+    for (var i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      if (n <= l.b + 1) return l.top + (l.bot - l.top) * K.clamp((n - l.a) / (l.b - l.a + 1));
+    }
+    return lines[lines.length - 1].bot;
+  }
+  // Auto-scroll as the chat's scroll-to-end does it: when the stream front reaches the keep
+  // line the list scrolls to the end in one quick move (UIScrollView's animated scroll), and holds
+  // still otherwise (pure in t).
+  var STEP_DUR = 0.4, steps = [];
+  for (var x = T_ANS; x < T_END + 1; x += 1 / 120) {
+    if (front(Math.max(0, (x - T_ANS) * RATE)) > KEEP - 6) { steps.push({ t0: x, from: 0, to: FINAL }); break; }
+  }
+  function scrollAt(tt) {
+    var s = 0;
+    for (var i = 0; i < steps.length && tt > steps[i].t0; i++) {
+      var p = K.clamp((tt - steps[i].t0) / STEP_DUR);
+      s = steps[i].from + (steps[i].to - steps[i].from) * K.ease.inOutCubic(p);
+    }
+    return s;
+  }
+
+  var thinkEl = document.getElementById('think'), doneEl = document.getElementById('done'), spin = document.getElementById('spin');
+  var C_END = 9.35;  // the outline of shot-ask.png (fitted)
+  function seek(tt) {
+    st.show((tt - T_ANS) * RATE);
+    // Whole device pixels (2x): the text moves as one crisp block (and encodes as a plain translation).
+    content.style.transform = 'translateY(' + (-Math.round(scrollAt(tt) * 2) / 2) + 'px)';
+    var a = K.prog(tt, T_THINK, 0.4), b = K.prog(tt, T_ANS - 0.15, 0.3, K.ease.inOutSine);
+    thinkEl.style.opacity = (a * (1 - b)).toFixed(3);
+    doneEl.style.opacity = b.toFixed(3);
+    spin.style.transform = 'rotate(' + ((tt / 2.8) * 360).toFixed(2) + 'deg)';
+    // Orb: thinking while it works, idle when the answer is done.
+    var thinking = K.prog(tt, T_THINK, 0.5) * (1 - K.prog(tt, T_END - 0.1, STILL - T_END + 0.1, K.ease.inOutSine));
+    var clock = C_END + 1.3 * (K.glide(tt, STILL, 1.2) - K.glide(D, STILL, 1.2));
+    orb.set(clock, K.orbWobble(0.5 * thinking));
+  }
+  K.run({ duration: D, seek: seek });
+})();
+</script>
+</body>
+</html>

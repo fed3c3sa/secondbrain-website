@@ -1,0 +1,117 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=393">
+<title>SecondBrain - Export</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* Settings with the Data section in focus: "Export all notes" pressed, preparing the
+     export, then ready. Rows and copy as assets/shot-export.png; cards, icons, colours,
+     spacing and strings from app/settings.tsx. */
+  .big { position: absolute; left: 16px; top: 66px; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; line-height: 36px; color: #0a0a0a; }
+  .lbl { position: absolute; left: 16px; }
+  .card { position: absolute; left: 16px; width: 361px; border-radius: 12px; background: #f5f5f5; }
+  .card .lead { position: absolute; left: 16px; color: #646464; }
+  .card .chev { position: absolute; right: 16px; color: #646464; }
+  .card .col { position: absolute; left: 48px; top: 16px; width: 269px; }
+  .card.nochev .col { width: 297px; }
+  .card .t { font-size: 16px; font-weight: 500; line-height: 20.5px; color: #0a0a0a; white-space: nowrap; }
+  .card .d { margin-top: 2px; font-size: 13px; line-height: 15.75px; color: #646464; }
+  .card.red .t { color: #ef4444; }
+  .card .ring { position: absolute; inset: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px #0a0a0a; opacity: 0; pointer-events: none; }
+  .card .glow { position: absolute; inset: 0; border-radius: 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09); opacity: 0; z-index: -1; }
+  .layer { position: absolute; left: 0; top: 0; width: 100%; }
+  .bar { position: absolute; left: 16px; right: 16px; bottom: 9px; height: 2px; border-radius: 1px; background: rgba(10, 10, 10, 0.1); overflow: hidden; opacity: 0; }
+  .bar i { display: block; height: 100%; width: 100%; background: #0a0a0a; transform-origin: 0 0; transform: scaleX(0); }
+  .spinner { position: absolute; left: 16px; width: 20px; height: 20px; opacity: 0; }
+</style>
+</head>
+<body>
+<div class="screen" id="screen"></div>
+<script src="../kit/kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = KIT, t = K.t;
+  var screen = document.getElementById('screen');
+  function card(id, icon, title, desc, o) {
+    o = o || {};
+    return '<div class="card' + (o.chev ? '' : ' nochev') + (o.red ? ' red' : '') + '" id="' + id + '">' +
+      (o.inner || (K.icon(icon, { size: 20, stroke: 2, cls: 'lead', color: o.color }) + '<div class="col"><div class="t">' + K.esc(title) + '</div><div class="d">' + K.esc(desc) + '</div></div>')) +
+      (o.chev ? K.icon('chevron-right', { size: 16, stroke: 2, cls: 'chev' }) : '') + '</div>';
+  }
+  function label(id, key) { return '<div class="lbl section-label" id="' + id + '">' + K.esc(t(key)) + '</div>'; }
+  // Spinner: iOS activity indicator (8 spokes).
+  var spokes = '';
+  for (var s = 0; s < 8; s++) spokes += '<line x1="10" y1="2.6" x2="10" y2="6.4" stroke="#646464" stroke-width="2.1" stroke-linecap="round" opacity="' + (0.25 + 0.75 * (s / 7)).toFixed(2) + '" transform="rotate(' + (s * 45) + ' 10 10)"/>';
+  var exportInner =
+    '<div class="glow"></div>' +
+    '<div class="layer" id="xA">' + K.icon('download', { size: 20, stroke: 2, cls: 'lead' }) + '<div class="col"><div class="t">' + K.esc(t('settings:exportNotes')) + '</div><div class="d">' + K.esc(t('settings:exportNotesDesc')) + '</div></div></div>' +
+    '<div class="layer" id="xB" style="opacity:0"><svg class="spinner" id="spin" viewBox="0 0 20 20" style="opacity:1">' + spokes + '</svg><div class="col"><div class="t">' + K.esc(t('settings:exporting')) + '</div><div class="d">' + K.esc(t('settings:exportNotesDesc')) + '</div></div></div>' +
+    '<div class="layer" id="xC" style="opacity:0">' + K.icon('circle-check', { size: 20, stroke: 2, cls: 'lead', color: '#22c55e' }) + '<div class="col"><div class="t">' + K.esc(t('settings:exportDoneTitle')) + '</div><div class="d">' + K.esc(t('settings:exportDoneBody', { count: 217 }).replace(/^(.*?[.!?])\s.*$/, '$1')) + '</div></div></div>' +
+    '<div class="bar" id="bar"><i id="barfill"></i></div><div class="ring" id="ring"></div>';
+
+  screen.innerHTML = K.statusBar() +
+    '<div class="big">' + K.esc(t('settings:title')) + '</div>' +
+    label('L1', 'settings:sectionConnections', 100) +
+    card('C1', 'link-2', t('settings:connectAi'), t('settings:connectAiDesc'), { chev: true, d: 180 }) +
+    label('L2', 'settings:sectionData', 260) +
+    card('C2', '', '', '', { d: 340, inner: exportInner }) +
+    card('C3', 'rotate-ccw', t('settings:resetNotes'), t('settings:resetNotesDesc'), { d: 420, color: '#f59e0b' }) +
+    card('C4', 'trash-2', t('settings:deleteAccount'), t('settings:deleteAccountDesc'), { d: 500, red: true, color: '#ef4444' }) +
+    label('L3', 'settings:sectionLegal', 580) +
+    card('C5', 'file-text', t('settings:privacyPolicy'), t('settings:privacyPolicyDesc'), { chev: true, d: 660 }) +
+    card('C6', 'file-text', t('settings:termsOfUse'), t('settings:termsOfUseDesc'), { chev: true, d: 740 });
+
+  function $(id) { return document.getElementById(id); }
+  function textH(el) { var c = el.querySelector('.col'); return c.getBoundingClientRect().height; }
+  var H = {};
+  ['C1', 'C3', 'C4', 'C5', 'C6'].forEach(function (id) { H[id] = 32 + textH($(id)); });
+  var hIdle = 32 + textH($('xA')), hDone = 32 + Math.max(textH($('xC')), textH($('xA')));
+  function centre(el, h) { // icons and chevrons sit on the row's middle
+    el.querySelectorAll('.lead, .chev, .spinner').forEach(function (i) { var ih = i.getAttribute('height') ? +i.getAttribute('height') : 20; i.style.top = ((h - ih) / 2).toFixed(2) + 'px'; });
+  }
+  ['C1', 'C3', 'C4', 'C5', 'C6'].forEach(function (id) { $(id).style.height = H[id] + 'px'; centre($(id), H[id]); });
+
+  var TAP = 1.0, BUSY = 1.15, DONE = 3.1, D = 5.5;
+  K.touch(196.5, 0, TAP); // placed in seek (row position known there)
+  var touchEl = document.querySelector('.touch');
+
+  function seek(tt) {
+    // Export row state.
+    // idle -> exporting (spinner, the row at the app's .5 opacity) -> ready; out, then in.
+    var aOut = K.prog(tt, BUSY, 0.14), bIn = K.prog(tt, BUSY + 0.1, 0.2), bOut = K.prog(tt, DONE, 0.14), cIn = K.prog(tt, DONE + 0.1, 0.24);
+    var rowOp = 1 - 0.5 * K.prog(tt, BUSY, 0.2) * (1 - K.prog(tt, DONE, 0.2));
+    $('xA').style.opacity = ((1 - aOut) * rowOp).toFixed(3);
+    $('xB').style.opacity = (bIn * (1 - bOut) * rowOp).toFixed(3);
+    $('xC').style.opacity = (cIn * rowOp).toFixed(3);
+    $('spin').style.transform = 'rotate(' + (Math.floor(tt * 12) * 45) + 'deg)';
+    var p = K.prog(tt, BUSY + 0.1, DONE - BUSY - 0.2, K.ease.inOutCubic);
+    $('barfill').style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    $('bar').style.opacity = (K.prog(tt, BUSY, 0.2) * (1 - K.prog(tt, DONE - 0.05, 0.25))).toFixed(3);
+    var lit = K.prog(tt, DONE + 0.05, 0.45, K.ease.outCubic);
+    $('ring').style.opacity = lit.toFixed(3);
+    $('C2').querySelector('.glow').style.opacity = lit.toFixed(3);
+    var chk = K.springIn(tt, DONE, { response: 0.32, damping: 0.8 });
+    $('xC').querySelector('.lead').style.transform = 'scale(' + (0.6 + 0.4 * chk).toFixed(4) + ')';
+    // Press (PressableScale 0.98).
+    var press = K.springIn(tt, TAP, { response: 0.16, damping: 1 }) - K.springIn(tt, TAP + 0.14, { response: 0.4, damping: 0.9 });
+    $('C2').style.transform = 'scale(' + (1 - 0.02 * press).toFixed(4) + ')';
+    var h2 = K.lerp(hIdle, hDone, K.prog(tt, DONE, 0.45, K.ease.outCubic));
+    $('C2').style.height = h2.toFixed(2) + 'px';
+    centre($('C2'), h2);
+
+    // Column layout: sections gap 24, rows gap 12 (settings.tsx).
+    var y = 112;
+    function place(id, h) { $(id).style.top = y.toFixed(2) + 'px'; y += h; }
+    place('L1', 16); y += 12; place('C1', H.C1); y += 24;
+    place('L2', 16); y += 12; var y2 = y; place('C2', h2); y += 12; place('C3', H.C3); y += 12; place('C4', H.C4); y += 24;
+    place('L3', 16); y += 12; place('C5', H.C5); y += 12; place('C6', H.C6);
+    touchEl.style.top = (y2 + hIdle / 2).toFixed(2) + 'px';
+  }
+  K.run({ duration: D, seek: seek });
+})();
+</script>
+</body>
+</html>

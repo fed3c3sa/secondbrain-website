@@ -1,0 +1,140 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=393">
+<title>SecondBrain - Calendar</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* CalendarSection, month view, July 2026 with the 13th selected.
+     Layout follows assets/shot-calendar.png; styles from CalendarSection.tsx. */
+  .seg { position: absolute; left: 72px; top: 77px; height: 31px; display: flex; background: #f5f5f5; border-radius: 10px; padding: 2px; }
+  .seg div { padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 600; line-height: 27px; color: #646464; white-space: nowrap; }
+  .seg .on { background: #fff; color: #0a0a0a; }
+  .mnav { position: absolute; left: 0; right: 0; top: 140px; height: 28px; }
+  .mnav .title { position: absolute; left: 0; right: 0; text-align: center; font-size: 18px; font-weight: 600; line-height: 28px; color: #0a0a0a; }
+  .mnav svg { position: absolute; top: 3px; color: #0a0a0a; }
+  .wd { position: absolute; top: 189px; width: 53.86px; margin-left: -26.93px; text-align: center; font-size: 12px; font-weight: 500; line-height: 16px; color: #a0a0a0; }
+  .day { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+  .day .tint, .day .sel { position: absolute; inset: 0; border-radius: 15px; }
+  .day .sel { background: #0a0a0a; }
+  .day .num, .day .num-sel { position: absolute; inset: 0; text-align: center; font-size: 14px; line-height: 30px; color: #0a0a0a; font-variant-numeric: tabular-nums; }
+  .day .num-sel { color: #fff; font-weight: 700; }
+  .dots { position: absolute; left: 50%; top: 34px; width: 24px; margin-left: -12px; display: flex; gap: 3px; }
+  .dots i { display: block; width: 6px; height: 6px; border-radius: 3px; }
+  .sep { position: absolute; left: 0; right: 0; top: 502.5px; height: 0.5px; background: #e6e6e6; }
+  .datelabel { position: absolute; left: 16px; top: 510.5px; font-size: 13px; font-weight: 500; line-height: 16px; color: #646464; }
+  .list { position: absolute; left: 0; right: 0; top: 535px; bottom: 0; overflow: hidden; }
+  .ev { position: absolute; left: 16px; width: 361px; border-radius: 12px; padding: 12px; background: #f5f5f5; border-left: 3px solid var(--u); }
+  /* Reminders: the lighter #fafafa surface; on iOS their dashed hairline and thin accent
+     do not draw (mixed border widths), so the reference shows a plain card. */
+  .ev.rem { background: #fafafa; border-left: 0; padding-left: 12px; }
+  .ev .l1 { display: flex; align-items: center; height: 21px; }
+  .ev .l1 svg { flex: none; color: var(--u); margin-right: 6px; }
+  .ev .ttl { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; line-height: 21px; color: #0a0a0a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev.rem .ttl { font-style: italic; }
+  .ev .pill { flex: none; margin-left: 8px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 500; line-height: 18px; color: var(--u); background: var(--ub); }
+  .ev .l2 { display: flex; align-items: center; margin-top: 4px; height: 16px; color: #646464; font-size: 13px; line-height: 16px; }
+  .ev .l2 svg { margin-right: 4px; }
+  .fab { position: absolute; right: 20px; bottom: 106px; width: 56px; height: 56px; border-radius: 28px; background: #0a0a0a; color: #fff;
+         display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25); z-index: 50; }
+</style>
+</head>
+<body>
+<div class="screen" id="screen"></div>
+<script src="../kit/kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = KIT, t = K.t;
+  var screen = document.getElementById('screen');
+  var U = { low: '#60a5fa', medium: '#f59e0b', high: '#f97316' };
+
+  // Grid geometry (Monday first, padH 8, 7 x 53.86 px columns; rows as on the reference).
+  var COLX = [], ROWY = [233, 289.5, 346, 402.5, 459];
+  for (var c = 0; c < 7; c++) COLX.push(8 + 53.857 * (c + 0.5));
+  // Per-day agenda dots (first three items): E = event (filled), R = reminder (ring).
+  var DOTS = { 2: ['E:medium', 'E:low', 'E:medium'], 7: ['E:low', 'R:low', 'E:low'], 13: ['R:high', 'R:low', 'E:low'],
+               14: ['E:low', 'R:high', 'E:low'], 15: ['E:low', 'R:high', 'E:low'] };
+  var RANK = { low: 1, medium: 2, high: 3 };
+  var SEL = 13, SEL0 = 7, TAP = 1.2;   // opens on July 7 (selected, with its agenda); the tap moves to the 13th
+
+  var html = K.statusBar() + K.drawerButton({ top: 70.5 }) +
+    '<div class="seg"><div class="on">' + K.esc(t('calendar:viewMonth')) + '</div><div>' + K.esc(t('calendar:viewWeek')) + '</div></div>' +
+    '<div class="mnav">' + K.icon('chevron-left', { size: 22, stroke: 2, style: 'left:24px' }) +
+      '<div class="title">' + K.esc(t('calendar:months.6')) + ' 2026</div>' + K.icon('chevron-right', { size: 22, stroke: 2, style: 'right:24px' }) + '</div>';
+  var WEEK = [1, 2, 3, 4, 5, 6, 0];
+  for (var w = 0; w < 7; w++) html += '<div class="wd" style="left:' + COLX[w].toFixed(2) + 'px">' + K.esc(t('calendar:weekdays.' + WEEK[w])) + '</div>';
+
+  for (var d = 1; d <= 31; d++) {
+    var idx = d + 1, r = Math.floor(idx / 7), col = idx % 7;
+    var dots = DOTS[d] || ['E:low', 'E:low', 'E:low'];
+    var top = 'low';
+    dots.forEach(function (s) { var u = s.split(':')[1]; if (RANK[u] > RANK[top]) top = u; });
+    var dotHtml = dots.map(function (s) {
+      var u = U[s.split(':')[1]];
+      return s[0] === 'E' ? '<i style="background:' + u + '"></i>' : '<i style="box-shadow:inset 0 0 0 1.5px ' + u + '"></i>';
+    }).join('');
+    html += '<div class="day" style="left:' + COLX[col].toFixed(2) + 'px;top:' + ROWY[r] + 'px">' +
+      '<div class="tint" style="background:' + U[top] + '20"></div>' +
+      (d === SEL ? '<div class="sel" id="sel"></div>' : d === SEL0 ? '<div class="sel" id="sel0"></div>' : '') +
+      '<div class="num">' + d + '</div>' +
+      (d === SEL ? '<div class="num-sel" id="numsel">' + d + '</div>' : d === SEL0 ? '<div class="num-sel" id="numsel0">' + d + '</div>' : '') +
+      '<div class="dots">' + dotHtml + '</div></div>';
+  }
+
+  // The agenda of July 13 (the list is scrolled so the first row's title sits under the date label).
+  var ITEMS = [
+    { rem: true, u: 'high', title: K.pick({ en: 'Call the dentist', it: 'Chiama il dentista' }), time: '10:00', top: 503 },
+    { rem: true, u: 'low', title: K.pick({ en: 'Reply to Second Brain emails', it: 'Rispondi alle email di Second Brain' }), time: '10:00', top: 578, id: 'reply' },
+    { rem: false, u: 'low', title: K.pick({ en: 'Write book about AI', it: 'Scrivi il libro sull\u2019AI' }), time: '11:00 \u2013 12:00', top: 653 },
+    { rem: true, u: 'low', title: K.pick({ en: 'Ask for the money for the barbecue', it: 'Chiedi i soldi per il barbecue' }), time: '12:00', top: 726 },
+  ];
+  // The agenda of July 7, on screen when the calendar opens (its dots: event, reminder, event).
+  var ITEMS0 = [
+    { rem: false, u: 'low', title: K.pick({ en: 'Daily meditation', it: 'Meditazione quotidiana' }), time: '09:30 \u2013 10:30', top: 543 },
+    { rem: true, u: 'low', title: K.pick({ en: 'Book the car service', it: 'Prenota il tagliando dell\u2019auto' }), time: '12:00', top: 618 },
+    { rem: false, u: 'low', title: K.pick({ en: 'Log weekly timesheets', it: 'Registra le ore della settimana' }), time: '16:30 \u2013 17:30', top: 691 },
+  ];
+  function rowHTML(it, cls, style, id) {
+    var u = U[it.u];
+    return '<div class="ev' + (it.rem ? ' rem' : '') + cls + '"' + (id ? ' id="' + id + '"' : '') +
+      ' style="top:' + (it.top - 535) + 'px;--u:' + u + ';--ub:' + u + '30;' + style + '">' +
+      '<div class="l1">' + K.icon(it.rem ? 'bell' : 'calendar-days', { size: 14, stroke: 2 }) + '<div class="ttl">' + K.esc(it.title) + '</div><div class="pill">' + it.u + '</div></div>' +
+      '<div class="l2">' + K.icon('clock', { size: 14, stroke: 2 }) + (it.rem ? K.esc(t('calendar:typeReminder')) + ' \u00b7 ' + it.time : it.time) + '</div></div>';
+  }
+  var ROW0 = TAP + 0.25;
+  html += '<div class="sep"></div>' +
+    '<div class="datelabel" id="label0">' + K.esc(t('calendar:months.6')) + ' ' + SEL0 + '</div>' +
+    '<div class="datelabel a-rise-sm" style="--d:' + Math.round((TAP + 0.2) * 1000) + 'ms">' + K.esc(t('calendar:months.6')) + ' ' + SEL + '</div>' +
+    '<div class="list">' +
+      ITEMS0.map(function (it, k) { return rowHTML(it, ' day0', '', 'r0' + k); }).join('') +
+      ITEMS.map(function (it, k) { return rowHTML(it, ' a-rise', '--d:' + Math.round((ROW0 + k * 0.09) * 1000) + 'ms;--dur:560ms', it.id); }).join('') +
+    '</div>' +
+    '<div class="fab">' + K.icon('plus', { size: 24, stroke: 2 }) + '</div>' +
+    K.tabBar('calendar');
+  screen.innerHTML = html;
+
+  // The tap on the 13th: July 7 lets go (selection, label, its agenda), the 13th takes over.
+  K.touch(COLX[0], ROWY[2], TAP);
+  var LET = (TAP + 0.04) * 1000;
+  document.getElementById('sel0').animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.7)' }], { duration: 200, delay: LET, easing: 'ease-in', fill: 'both' });
+  ['numsel0', 'label0'].forEach(function (id) {
+    document.getElementById(id).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: LET, easing: 'ease-out', fill: 'both' });
+  });
+  [].forEach.call(document.querySelectorAll('.day0'), function (el, k) {
+    el.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 200, delay: LET + k * 30, easing: 'ease-in', fill: 'both' });
+  });
+  var spr = K.springEasing({ response: 0.38, damping: 0.86 });
+  document.getElementById('sel').animate([{ opacity: 0, transform: 'scale(0.6)' }, { opacity: 1, transform: 'scale(1)' }],
+    { duration: spr.duration, delay: (TAP + 0.06) * 1000, easing: spr.easing, fill: 'both' });
+  document.getElementById('numsel').animate([{ opacity: 0 }, { opacity: 1 }],
+    { duration: 220, delay: (TAP + 0.08) * 1000, easing: 'ease-out', fill: 'both' });
+
+  var AT = ROW0 + 0.95; // every row of the 13th has landed
+  K.popCard(document.getElementById('reply'), { scale: 1.25, at: AT, radius: 15, background: '#fafafa' });
+  K.run({ duration: 5 });
+})();
+</script>
+</body>
+</html>

@@ -1684,6 +1684,35 @@
     .gallery-btn:active { transform: scale(.92); transition-duration: .08s; }
     .gallery-btn svg { width: 18px; height: 18px; }
 
+    /* 3D · assets/3d/stage.js draws a device over every [data-3d] slot (built from _src/3d/stage.js).
+       A flat picture fades out only once its device is on screen (data-3d-live). */
+    img[data-3d], [data-3d-host] > img { transition: opacity .45s var(--ease); }
+    img[data-3d-live], [data-3d-live] > img { opacity: 0; }
+    .shot { position: relative; }
+    .shot-3d { position: absolute; left: 12%; top: 20.3%; width: 76%; height: 73.5%; pointer-events: none; }
+    .shot-cap {
+      position: absolute;
+      left: 5%; right: 5%; top: 7.2%;
+      margin: 0;
+      text-align: center;
+      font-size: min(27px, 7.2vw);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.024em;
+      color: var(--text);
+      opacity: 0;
+      transition: opacity .45s var(--ease);
+      pointer-events: none;
+    }
+    .shot[data-3d-live] .shot-cap { opacity: 1; }
+    .install-shot, .split-media { transition: border-color .45s var(--ease), background-color .45s var(--ease), box-shadow .45s var(--ease); }
+    .install-shot[data-3d-live], .split-media[data-3d-live] { border-color: transparent; background-color: transparent; box-shadow: none; }
+    @media print {
+      .stage3d { display: none !important; }
+      img[data-3d-live], [data-3d-live] > img { opacity: 1 !important; }
+      .shot-cap { display: none; }
+    }
+
     /* ════════════════════════════════════════════════════════ */
     /* HOW TO USE IT · four use cases with real app screens     */
     /* ════════════════════════════════════════════════════════ */
@@ -2441,14 +2470,14 @@
 
       <div class="shots-wrap anim d1">
         <div class="shots" id="gallery-track">
-          <article class="shot"><img src="assets/shot-record-720.webp" width="720" height="1558" decoding="async" alt="SecondBrain record screen: tap once and speak" loading="lazy" /></article>
-          <article class="shot"><img src="assets/shot-recording-720.webp" width="720" height="1558" decoding="async" alt="Recording a voice note: SecondBrain writes it down and files it for you" loading="lazy" /></article>
-          <article class="shot"><img src="assets/shot-brain-720.webp" width="720" height="1558" decoding="async" alt="The Brain view: a growing map of connected notes" loading="lazy" /></article>
-          <article class="shot"><img src="assets/shot-calendar-720.webp" width="720" height="1558" decoding="async" alt="SecondBrain calendar with events and reminders created from your voice" loading="lazy" /></article>
-          <article class="shot"><img src="assets/shot-today-720.webp" width="720" height="1558" decoding="async" alt="Today view listing the day's tasks and reminders" loading="lazy" /></article>
-          <article class="shot"><img src="assets/shot-sync-720.webp" width="720" height="1558" decoding="async" alt="Two-way sync with the iPhone Calendar" loading="lazy" /></article>
-          <article class="shot"><img src="assets/shot-ask-720.webp" width="720" height="1558" decoding="async" alt="Ask your brain anything: SecondBrain answers with your own schedule" loading="lazy" /></article>
-          <article class="shot"><img src="assets/shot-export-720.webp" width="720" height="1558" decoding="async" alt="Export all notes from SecondBrain Settings as Markdown files in a zip" loading="lazy" /></article>
+          <article class="shot" data-3d-host><img src="assets/shot-record-720.webp" width="720" height="1558" decoding="async" alt="SecondBrain record screen: tap once and speak" loading="lazy" /><p class="shot-cap" aria-hidden="true"><span class="lang-en">Just speak<br>your mind</span><span class="lang-it">Di' quello<br>che pensi</span></p><div class="shot-3d lang-en" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/record-en"></div><div class="shot-3d lang-it" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/record-it"></div></article>
+          <article class="shot" data-3d-host><img src="assets/shot-recording-720.webp" width="720" height="1558" decoding="async" alt="Recording a voice note: SecondBrain writes it down and files it for you" loading="lazy" /><p class="shot-cap" aria-hidden="true"><span class="lang-en">We write<br>&amp; file it</span><span class="lang-it">Scrive e archivia<br>al posto tuo</span></p><div class="shot-3d lang-en" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/recording-en" data-card="assets/3d/screens/card-recording-en.webp" data-card-rect="-29.25 97.5 451.5 155" data-card-at="5"></div><div class="shot-3d lang-it" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/recording-it" data-card="assets/3d/screens/card-recording-it.webp" data-card-rect="-29.25 97.5 451.5 155" data-card-at="5"></div></article>
+          <article class="shot" data-3d-host><img src="assets/shot-brain-720.webp" width="720" height="1558" decoding="async" alt="The Brain view: a growing map of connected notes" loading="lazy" /><p class="shot-cap" aria-hidden="true"><span class="lang-en">Watch your<br>brain grow</span><span class="lang-it">Guarda crescere<br>il tuo cervello</span></p><div class="shot-3d lang-en" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/brain-en"></div><div class="shot-3d lang-it" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/brain-it"></div></article>
+          <article class="shot" data-3d-host><img src="assets/shot-calendar-720.webp" width="720" height="1558" decoding="async" alt="SecondBrain calendar with events and reminders created from your voice" loading="lazy" /><p class="shot-cap" aria-hidden="true"><span class="lang-en">Never miss<br>a thing</span><span class="lang-it">Non ti sfugge<br>più niente</span></p><div class="shot-3d lang-en" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/calendar-en" data-card="assets/3d/screens/card-calendar-en.webp" data-card-rect="-29.25 569.75 451.5 81.5" data-card-at="2.4"></div><div class="shot-3d lang-it" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/calendar-it" data-card="assets/3d/screens/card-calendar-it.webp" data-card-rect="-29.25 569.75 451.5 81.5" data-card-at="2.4"></div></article>
+          <article class="shot" data-3d-host><img src="assets/shot-today-720.webp" width="720" height="1558" decoding="async" alt="Today view listing the day's tasks and reminders" loading="lazy" /><p class="shot-cap" aria-hidden="true"><span class="lang-en">Your whole<br>day, sorted</span><span class="lang-it">La tua giornata,<br>in ordine</span></p><div class="shot-3d lang-en" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/today-en"></div><div class="shot-3d lang-it" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/today-it"></div></article>
+          <article class="shot" data-3d-host><img src="assets/shot-sync-720.webp" width="720" height="1558" decoding="async" alt="Two-way sync with the iPhone Calendar" loading="lazy" /><p class="shot-cap" aria-hidden="true"><span class="lang-en">Syncs with<br>your iPhone</span><span class="lang-it">Si sincronizza<br>con il tuo iPhone</span></p><div class="shot-3d lang-en" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/sync-en" data-card="assets/3d/screens/card-sync-en.webp" data-card-rect="-29.25 125.75 451.5 107.5" data-card-at="2.75"></div><div class="shot-3d lang-it" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/sync-it" data-card="assets/3d/screens/card-sync-it.webp" data-card-rect="-29.25 125.75 451.5 107.5" data-card-at="2.75"></div></article>
+          <article class="shot" data-3d-host><img src="assets/shot-ask-720.webp" width="720" height="1558" decoding="async" alt="Ask your brain anything: SecondBrain answers with your own schedule" loading="lazy" /><p class="shot-cap" aria-hidden="true"><span class="lang-en">Ask your brain<br>anything</span><span class="lang-it">Chiedi tutto<br>al tuo cervello</span></p><div class="shot-3d lang-en" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/ask-en"></div><div class="shot-3d lang-it" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/ask-it"></div></article>
+          <article class="shot" data-3d-host><img src="assets/shot-export-720.webp" width="720" height="1558" decoding="async" alt="Export all notes from SecondBrain Settings as Markdown files in a zip" loading="lazy" /><p class="shot-cap" aria-hidden="true"><span class="lang-en">Export every note<br>as Markdown</span><span class="lang-it">Esporta ogni nota<br>in Markdown</span></p><div class="shot-3d lang-en" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/export-en"></div><div class="shot-3d lang-it" aria-hidden="true" data-3d="phone" data-pose="flow" data-clip=".shots" data-src="assets/3d/screens/export-it"></div></article>
         </div>
         <div class="gallery-controls">
           <button type="button" class="gallery-btn" data-scroll="-1" aria-label="Previous">
@@ -2548,7 +2577,7 @@
             <h3><span class="lang-en">Brain dump: just talk</span> <span class="lang-it">Svuota la testa: parla e basta</span></h3>
             <p><span class="lang-en">Tap the orb and say everything on your mind, up to 2 minutes. SecondBrain writes a clean note and files it in the right folder.</span> <span class="lang-it">Tocca il cerchio e di' tutto quello che ti passa per la testa, fino a 2 minuti. SecondBrain scrive la nota al posto tuo e la mette nella cartella giusta.</span></p>
           </div>
-          <div class="uc-media"><figure><img class="lang-en" src="assets/howto-1a-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="A voice note in the SecondBrain chat and the reply that saved it" /><img class="lang-it" src="assets/howto-1a-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="Un vocale nella chat di SecondBrain e la risposta che lo ha salvato" /><figcaption><span class="lang-en">You talk</span> <span class="lang-it">Tu parli</span></figcaption></figure><figure><img class="lang-en" src="assets/howto-1b-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="The note SecondBrain wrote from the voice note, filed in Work, Shop, Ideas" /><img class="lang-it" src="assets/howto-1b-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="La nota scritta da SecondBrain a partire dal vocale, in Lavoro, Negozio, Idee" /><figcaption><span class="lang-en">A clean note, already filed</span> <span class="lang-it">Una nota in ordine, già al suo posto</span></figcaption></figure></div>
+          <div class="uc-media"><figure><img class="lang-en" data-3d="phone" data-pose="left" data-src="assets/3d/screens/howto-1a-en" src="assets/howto-1a-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="A voice note in the SecondBrain chat and the reply that saved it" /><img class="lang-it" data-3d="phone" data-pose="left" data-src="assets/3d/screens/howto-1a-it" src="assets/howto-1a-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="Un vocale nella chat di SecondBrain e la risposta che lo ha salvato" /><figcaption><span class="lang-en">You talk</span> <span class="lang-it">Tu parli</span></figcaption></figure><figure><img class="lang-en" data-3d="phone" data-pose="right" data-after data-src="assets/3d/screens/howto-1b-en" src="assets/howto-1b-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="The note SecondBrain wrote from the voice note, filed in Work, Shop, Ideas" /><img class="lang-it" data-3d="phone" data-pose="right" data-after data-src="assets/3d/screens/howto-1b-it" src="assets/howto-1b-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="La nota scritta da SecondBrain a partire dal vocale, in Lavoro, Negozio, Idee" /><figcaption><span class="lang-en">A clean note, already filed</span> <span class="lang-it">Una nota in ordine, già al suo posto</span></figcaption></figure></div>
         </article>
         <article class="uc reverse anim">
           <div class="uc-text">
@@ -2556,7 +2585,7 @@
             <h3><span class="lang-en">Send it files. Get organized notes.</span> <span class="lang-it">Condividi un file, ritrovi una nota in ordine</span></h3>
             <p><span class="lang-en">Share a PDF or a photo from another app. SecondBrain reads it, writes the note, files it and keeps the original. On iPhone, an audio file shared from another app, like a Voice Memos recording, works the same way.</span> <span class="lang-it">Condividi un PDF o una foto da un'altra app. SecondBrain lo legge, ne ricava la nota, la archivia e tiene l'originale. Su iPhone funziona allo stesso modo con un file audio condiviso da un'altra app, per esempio una registrazione di Memo Vocali.</span></p>
           </div>
-          <div class="uc-media"><figure><img class="lang-en" src="assets/howto-2a-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="A supplier quote PDF shared into SecondBrain with the message Save this quote" /><img class="lang-it" src="assets/howto-2a-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="Il PDF di un preventivo condiviso in SecondBrain con il messaggio Salva questo preventivo" /><figcaption><span class="lang-en">Share a quote</span> <span class="lang-it">Condividi un preventivo</span></figcaption></figure><figure><img class="lang-en" src="assets/howto-2b-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="The note made from the PDF: prices, terms and contact, with the original file attached" /><img class="lang-it" src="assets/howto-2b-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="La nota ricavata dal PDF: prezzi, condizioni e contatti, con il file originale allegato" /><figcaption><span class="lang-en">Every detail, in order</span> <span class="lang-it">Prezzi, condizioni e contatti</span></figcaption></figure></div>
+          <div class="uc-media"><figure><img class="lang-en" data-3d="phone" data-pose="left" data-src="assets/3d/screens/howto-2a-en" src="assets/howto-2a-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="A supplier quote PDF shared into SecondBrain with the message Save this quote" /><img class="lang-it" data-3d="phone" data-pose="left" data-src="assets/3d/screens/howto-2a-it" src="assets/howto-2a-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="Il PDF di un preventivo condiviso in SecondBrain con il messaggio Salva questo preventivo" /><figcaption><span class="lang-en">Share a quote</span> <span class="lang-it">Condividi un preventivo</span></figcaption></figure><figure><img class="lang-en" data-3d="phone" data-pose="right" data-after data-src="assets/3d/screens/howto-2b-en" src="assets/howto-2b-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="The note made from the PDF: prices, terms and contact, with the original file attached" /><img class="lang-it" data-3d="phone" data-pose="right" data-after data-src="assets/3d/screens/howto-2b-it" src="assets/howto-2b-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="La nota ricavata dal PDF: prezzi, condizioni e contatti, con il file originale allegato" /><figcaption><span class="lang-en">Every detail, in order</span> <span class="lang-it">Prezzi, condizioni e contatti</span></figcaption></figure></div>
         </article>
         <article class="uc anim">
           <div class="uc-text">
@@ -2564,7 +2593,7 @@
             <h3><span class="lang-en">From a messy voice memo to your calendar</span> <span class="lang-it">Dal vocale a ruota libera al calendario</span></h3>
             <p><span class="lang-en">Say it the way it comes out, even if you change your mind halfway. SecondBrain sets the appointments and reminders and, with iPhone Calendar sync on, they show up in Apple Calendar too.</span> <span class="lang-it">Parla come ti viene, anche se ti correggi a metà frase. SecondBrain crea appuntamenti e promemoria e, se attivi «Sync con Calendario iPhone» nelle Impostazioni, li ritrovi anche nel Calendario dell'iPhone.</span></p>
           </div>
-          <div class="uc-media"><figure><img class="lang-en" src="assets/howto-3a-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="One voice memo turned into appointments and reminders in SecondBrain" /><img class="lang-it" src="assets/howto-3a-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="Un solo vocale diventato appuntamenti e promemoria in SecondBrain" /><figcaption><span class="lang-en">One voice memo</span> <span class="lang-it">Un solo vocale</span></figcaption></figure><figure><img class="lang-en" src="assets/howto-3b-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="The appointments from the voice memo in the iPhone Calendar app" /><img class="lang-it" src="assets/howto-3b-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="Gli appuntamenti e i promemoria del vocale nel Calendario dell'iPhone" /><figcaption><span class="lang-en">In Apple Calendar</span> <span class="lang-it">Nel Calendario di Apple</span></figcaption></figure></div>
+          <div class="uc-media"><figure><img class="lang-en" data-3d="phone" data-pose="left" data-src="assets/3d/screens/howto-3a-en" src="assets/howto-3a-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="One voice memo turned into appointments and reminders in SecondBrain" /><img class="lang-it" data-3d="phone" data-pose="left" data-src="assets/3d/screens/howto-3a-it" src="assets/howto-3a-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="Un solo vocale diventato appuntamenti e promemoria in SecondBrain" /><figcaption><span class="lang-en">One voice memo</span> <span class="lang-it">Un solo vocale</span></figcaption></figure><figure><img class="lang-en" data-3d="phone" data-pose="right" data-after data-src="assets/3d/screens/howto-3b-en" src="assets/howto-3b-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="The appointments from the voice memo in the iPhone Calendar app" /><img class="lang-it" data-3d="phone" data-pose="right" data-after data-src="assets/3d/screens/howto-3b-it" src="assets/howto-3b-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="Gli appuntamenti e i promemoria del vocale nel Calendario dell'iPhone" /><figcaption><span class="lang-en">In Apple Calendar</span> <span class="lang-it">Nel Calendario di Apple</span></figcaption></figure></div>
         </article>
         <article class="uc reverse anim">
           <div class="uc-text">
@@ -2572,7 +2601,7 @@
             <h3><span class="lang-en">Tell Claude. It lands in SecondBrain.</span> <span class="lang-it">Lo dici a Claude, lo ritrovi in SecondBrain</span></h3>
             <p><span class="lang-en">Connect Claude or ChatGPT once. What you ask them to remember is saved in your SecondBrain, and every assistant you connect can read it.</span> <span class="lang-it">Colleghi Claude o ChatGPT una volta sola. Quello che gli chiedi di ricordare finisce nel tuo SecondBrain, e ogni assistente collegato lo può leggere.</span></p>
           </div>
-          <div class="uc-media"><figure><img class="lang-en" src="assets/howto-4a-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="Claude saving a menu to SecondBrain with the memory_save tool" /><img class="lang-it" src="assets/howto-4a-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="Claude che salva un menu in SecondBrain con lo strumento memory_save" /><figcaption><span class="lang-en">In Claude</span> <span class="lang-it">In Claude</span></figcaption></figure><figure><img class="lang-en" src="assets/howto-4b-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="The same menu as a note in the SecondBrain app" /><img class="lang-it" src="assets/howto-4b-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="Lo stesso menu come nota nell'app SecondBrain" /><figcaption><span class="lang-en">In the SecondBrain app</span> <span class="lang-it">Nell'app SecondBrain</span></figcaption></figure></div>
+          <div class="uc-media"><figure><img class="lang-en" data-3d="phone" data-pose="left" data-src="assets/3d/screens/howto-4a-en" src="assets/howto-4a-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="Claude saving a menu to SecondBrain with the memory_save tool" /><img class="lang-it" data-3d="phone" data-pose="left" data-src="assets/3d/screens/howto-4a-it" src="assets/howto-4a-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="Claude che salva un menu in SecondBrain con lo strumento memory_save" /><figcaption><span class="lang-en">In Claude</span> <span class="lang-it">In Claude</span></figcaption></figure><figure><img class="lang-en" data-3d="phone" data-pose="right" data-after data-src="assets/3d/screens/howto-4b-en" src="assets/howto-4b-en.webp" width="520" height="1093" decoding="async" loading="lazy" alt="The same menu as a note in the SecondBrain app" /><img class="lang-it" data-3d="phone" data-pose="right" data-after data-src="assets/3d/screens/howto-4b-it" src="assets/howto-4b-it.webp" width="520" height="1093" decoding="async" loading="lazy" alt="Lo stesso menu come nota nell'app SecondBrain" /><figcaption><span class="lang-en">In the SecondBrain app</span> <span class="lang-it">Nell'app SecondBrain</span></figcaption></figure></div>
         </article>
       </div>
 
@@ -2672,7 +2701,7 @@
               <span class="lang-it">Da Impostazioni esporti tutte le note in uno zip di file Markdown. Le tue cartelle escono come cartelle: scompatti l'archivio dentro un vault di Obsidian e si apre così com'è. Gli stessi file li leggono Notion, VS Code e TextEdit. Nessun plugin, nessun importatore. È un'esportazione che lanci tu quando vuoi, non una sincronizzazione continua.</span>
             </p>
           </div>
-          <div class="split-media"><img src="assets/shot-export-folder-720.webp" width="720" height="606" decoding="async" alt="The unzipped SecondBrain export: one .md file per note inside your own folder tree" loading="lazy" /></div>
+          <div class="split-media" data-3d-host><img data-3d="tile" data-edge="#f6f4f1" data-still="assets/shot-export-folder-720.webp" src="assets/shot-export-folder-720.webp" width="720" height="606" decoding="async" alt="The unzipped SecondBrain export: one .md file per note inside your own folder tree" loading="lazy" /></div>
         </div>
 
       </div>
@@ -2749,9 +2778,9 @@
           </li>
         </ol>
 
-        <figure class="install-shot">
-          <img class="lang-en" src="assets/claude-add-custom-connector.webp" width="1200" height="738" decoding="async" alt="Claude's Customize page on the Connectors tab, with the Add custom connector dialog open: the name SecondBrain, the address https://mcp.secondbrainmemory.com/mcp and the Continue button." loading="lazy" />
-          <img class="lang-it" src="assets/claude-add-custom-connector.webp" width="1200" height="738" decoding="async" alt="La pagina Customize di Claude sulla scheda Connectors, con la finestra Add custom connector aperta: il nome SecondBrain, l’indirizzo https://mcp.secondbrainmemory.com/mcp e il pulsante Continue." loading="lazy" />
+        <figure class="install-shot" data-3d-host>
+          <img class="lang-en" data-3d="laptop" data-still="assets/claude-add-custom-connector.webp" src="assets/claude-add-custom-connector.webp" width="1200" height="738" decoding="async" alt="Claude's Customize page on the Connectors tab, with the Add custom connector dialog open: the name SecondBrain, the address https://mcp.secondbrainmemory.com/mcp and the Continue button." loading="lazy" />
+          <img class="lang-it" data-3d="laptop" data-still="assets/claude-add-custom-connector.webp" src="assets/claude-add-custom-connector.webp" width="1200" height="738" decoding="async" alt="La pagina Customize di Claude sulla scheda Connectors, con la finestra Add custom connector aperta: il nome SecondBrain, l’indirizzo https://mcp.secondbrainmemory.com/mcp e il pulsante Continue." loading="lazy" />
           <figcaption><span class="lang-en">Claude · Customize → Connectors → + Add → Add custom connector</span> <span class="lang-it">Claude · Customize → Connectors → + Add → Add custom connector</span></figcaption>
         </figure>
       </div>
@@ -2785,9 +2814,9 @@
           </li>
         </ol>
 
-        <figure class="install-shot">
-          <img class="lang-en" src="assets/claude-plugins-add-marketplace.webp" width="914" height="432" decoding="async" alt="Claude's Plugins page: the Add button opens a menu whose first item is Add marketplace." loading="lazy" />
-          <img class="lang-it" src="assets/claude-plugins-add-marketplace.webp" width="914" height="432" decoding="async" alt="Pagina Plugins di Claude: il pulsante Add apre un menu la cui prima voce è Add marketplace." loading="lazy" />
+        <figure class="install-shot" data-3d-host>
+          <img class="lang-en" data-3d="tile" data-edge="#1b1b1b" data-still="assets/claude-plugins-add-marketplace.webp" src="assets/claude-plugins-add-marketplace.webp" width="914" height="432" decoding="async" alt="Claude's Plugins page: the Add button opens a menu whose first item is Add marketplace." loading="lazy" />
+          <img class="lang-it" data-3d="tile" data-edge="#1b1b1b" data-still="assets/claude-plugins-add-marketplace.webp" src="assets/claude-plugins-add-marketplace.webp" width="914" height="432" decoding="async" alt="Pagina Plugins di Claude: il pulsante Add apre un menu la cui prima voce è Add marketplace." loading="lazy" />
           <figcaption><span class="lang-en">Claude · Customize → Plugins → Add → Add marketplace</span> <span class="lang-it">Claude · Customize → Plugins → Add → Add marketplace</span></figcaption>
         </figure>
       </div>
@@ -4163,6 +4192,20 @@ Authenticated with "plugin:secondbrain:secondbrain". Its tools are now available
       galleryTrack.scrollBy({ left: dir * w * 1.2, behavior: 'smooth' });
     });
   });
+</script>
+
+<!-- 3D devices for the screenshots: the stage loads once the page is idle, never on Save-Data.
+     It needs WebGL 2; without it, or if it fails, the flat pictures simply stay. -->
+<script>
+  (function () {
+    if (!document.querySelector('[data-3d]')) return;
+    if (!('WebGL2RenderingContext' in window)) return;
+    if (navigator.connection && navigator.connection.saveData) return;
+    if (navigator.deviceMemory && navigator.deviceMemory < 2) return;
+    var go = function () { import('/assets/3d/stage.js?v=1').catch(function () {}); };
+    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2500 });
+    else setTimeout(go, 900);
+  })();
 </script>
 
 </body>
